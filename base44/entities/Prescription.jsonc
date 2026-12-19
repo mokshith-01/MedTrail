@@ -1,0 +1,54 @@
+{
+  "name": "Prescription",
+  "type": "object",
+  "properties": {
+    "number": {
+      "type": "string"
+    },
+    "encounterId": {
+      "type": "string"
+    },
+    "patientId": {
+      "type": "string"
+    },
+    "doctorId": {
+      "type": "string"
+    },
+    "hospitalId": {
+      "type": "string"
+    },
+    "issuedAt": {
+      "type": "string"
+    },
+    "items": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "drug": {
+            "type": "string"
+          },
+          "dose": {
+            "type": "string"
+          },
+          "frequency": {
+            "type": "string"
+          },
+          "durationDays": {
+            "type": "number"
+          },
+          "instructions": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "notes": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "patientId",
+    "issuedAt"
+  ]
+}

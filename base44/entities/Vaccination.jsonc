@@ -1,0 +1,42 @@
+{
+  "name": "Vaccination",
+  "type": "object",
+  "properties": {
+    "patientId": {
+      "type": "string"
+    },
+    "vaccine": {
+      "type": "string"
+    },
+    "doseNo": {
+      "type": "number"
+    },
+    "dueDate": {
+      "type": "string"
+    },
+    "givenDate": {
+      "type": "string"
+    },
+    "hospitalId": {
+      "type": "string"
+    },
+    "batchNo": {
+      "type": "string"
+    },
+    "schedule": {
+      "type": "string",
+      "enum": [
+        "child",
+        "adult"
+      ],
+      "enumColors": [
+        "purple",
+        "blue"
+      ]
+    }
+  },
+  "required": [
+    "patientId",
+    "vaccine"
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "name": "EmergencyToken",
+  "type": "object",
+  "properties": {
+    "patientId": {
+      "type": "string"
+    },
+    "token": {
+      "type": "string"
+    },
+    "createdAt": {
+      "type": "string"
+    },
+    "expiresAt": {
+      "type": "string"
+    },
+    "revokedAt": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "patientId",
+    "token"
+  ]
+}

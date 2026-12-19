@@ -1,0 +1,81 @@
+{
+  "name": "Medication",
+  "type": "object",
+  "properties": {
+    "patientId": {
+      "type": "string"
+    },
+    "name": {
+      "type": "string"
+    },
+    "dose": {
+      "type": "string"
+    },
+    "timesPerDay": {
+      "type": "number"
+    },
+    "times": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "startDate": {
+      "type": "string"
+    },
+    "endDate": {
+      "type": "string"
+    },
+    "instructions": {
+      "type": "string"
+    },
+    "prescribedBy": {
+      "type": "string"
+    },
+    "hospitalName": {
+      "type": "string"
+    },
+    "prescriptionId": {
+      "type": "string"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "active",
+        "completed",
+        "stopped"
+      ],
+      "enumColors": [
+        "green",
+        "gray",
+        "red"
+      ]
+    },
+    "log": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "scheduledFor": {
+            "type": "string"
+          },
+          "takenAt": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "taken",
+              "missed",
+              "snoozed"
+            ]
+          }
+        }
+      }
+    }
+  },
+  "required": [
+    "patientId",
+    "name"
+  ]
+}

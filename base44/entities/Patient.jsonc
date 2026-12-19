@@ -1,0 +1,128 @@
+{
+  "name": "Patient",
+  "type": "object",
+  "properties": {
+    "tesseraId": {
+      "type": "string"
+    },
+    "name": {
+      "type": "string"
+    },
+    "dob": {
+      "type": "string"
+    },
+    "sex": {
+      "type": "string",
+      "enum": [
+        "female",
+        "male",
+        "other"
+      ],
+      "enumColors": [
+        "pink",
+        "blue",
+        "purple"
+      ]
+    },
+    "bloodGroup": {
+      "type": "string"
+    },
+    "phone": {
+      "type": "string"
+    },
+    "city": {
+      "type": "string"
+    },
+    "abhaNumber": {
+      "type": "string"
+    },
+    "abhaAddress": {
+      "type": "string"
+    },
+    "abhaLinked": {
+      "type": "boolean"
+    },
+    "allergies": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "substance": {
+            "type": "string"
+          },
+          "reaction": {
+            "type": "string"
+          },
+          "severity": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "conditions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "since": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "emergencyContacts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "relation": {
+            "type": "string"
+          },
+          "phone": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "implants": {
+      "type": "string"
+    },
+    "guardianIds": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "dependentIds": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "relationLabel": {
+      "type": "string"
+    },
+    "language": {
+      "type": "string"
+    },
+    "simpleMode": {
+      "type": "boolean"
+    },
+    "summary": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "name",
+    "tesseraId"
+  ]
+}

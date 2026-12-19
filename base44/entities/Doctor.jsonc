@@ -1,0 +1,62 @@
+{
+  "name": "Doctor",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string"
+    },
+    "hospitalId": {
+      "type": "string"
+    },
+    "department": {
+      "type": "string"
+    },
+    "qualifications": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "medicalRegNo": {
+      "type": "string"
+    },
+    "council": {
+      "type": "string"
+    },
+    "languages": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "experienceYears": {
+      "type": "number"
+    },
+    "bio": {
+      "type": "string"
+    },
+    "availability": {
+      "type": "string"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "pending",
+        "verified",
+        "suspended"
+      ],
+      "enumColors": [
+        "yellow",
+        "green",
+        "red"
+      ]
+    },
+    "statusReason": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "name",
+    "hospitalId"
+  ]
+}

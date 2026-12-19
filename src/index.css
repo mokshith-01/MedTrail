@@ -1,0 +1,246 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    /* MEDITRAIL brand */
+    --brand-teal: 176 68% 19%;
+    --brand-teal-900: 175 70% 13%;
+    --brand-teal-100: 176 33% 92%;
+    --brand-teal-50: 180 30% 96%;
+    --brand-orange: 37 95% 54%;
+    --brand-orange-100: 40 96% 91%;
+    --brand-aqua: 179 49% 52%;
+    --brand-aqua-100: 177 51% 91%;
+    --brand-ink: 0 0% 3%;
+    --brand-ink-700: 180 4% 18%;
+    --brand-ink-500: 180 5% 37%;
+    --brand-canvas: 180 40% 97%;
+    --brand-border: 174 16% 87%;
+    --brand-critical: 4 64% 46%;
+
+    --background: 180 40% 97%;
+    --foreground: 0 0% 3%;
+    --card: 0 0% 100%;
+    --card-foreground: 0 0% 3%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 0 0% 3%;
+    --primary: 176 68% 19%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 176 33% 92%;
+    --secondary-foreground: 176 68% 19%;
+    --muted: 180 30% 96%;
+    --muted-foreground: 180 5% 37%;
+    --accent: 177 51% 91%;
+    --accent-foreground: 176 68% 19%;
+    --destructive: 4 64% 46%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 174 16% 87%;
+    --input: 174 16% 87%;
+    --ring: 179 49% 52%;
+    --chart-1: 176 68% 19%;
+    --chart-2: 37 95% 54%;
+    --chart-3: 179 49% 52%;
+    --chart-4: 4 64% 46%;
+    --chart-5: 180 5% 37%;
+    --radius: 0.9rem;
+    --font-heading: "Manrope", "Inter", ui-sans-serif, system-ui, sans-serif;
+    --font-body: "Inter", ui-sans-serif, system-ui, sans-serif;
+    --font-display: "Manrope", "Inter", ui-sans-serif, system-ui, sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    --text-scale: 1;
+  }
+
+  html.hc {
+    --background: 0 0% 3%;
+    --foreground: 0 0% 100%;
+    --card: 0 0% 9%;
+    --card-foreground: 0 0% 100%;
+    --popover: 0 0% 9%;
+    --popover-foreground: 0 0% 100%;
+    --primary: 37 95% 54%;
+    --primary-foreground: 0 0% 3%;
+    --secondary: 0 0% 16%;
+    --secondary-foreground: 0 0% 100%;
+    --muted: 0 0% 14%;
+    --muted-foreground: 0 0% 82%;
+    --accent: 0 0% 18%;
+    --accent-foreground: 0 0% 100%;
+    --border: 0 0% 34%;
+    --input: 0 0% 34%;
+    --ring: 179 49% 60%;
+  }
+
+  html {
+    font-size: calc(16px * var(--text-scale));
+  }
+
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground font-body antialiased;
+    font-feature-settings: "cv02", "cv03", "cv04";
+  }
+
+  h1,
+  h2,
+  h3 {
+    @apply font-heading;
+  }
+
+  :focus-visible {
+    outline: 2px solid hsl(var(--brand-teal));
+    outline-offset: 2px;
+  }
+
+  .hc :focus-visible,
+  .on-dark :focus-visible {
+    outline: 2px solid hsl(var(--brand-aqua));
+  }
+
+  .num {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+@layer components {
+  .surface {
+    @apply rounded-2xl border border-border bg-card;
+    box-shadow: 0 1px 2px rgba(8, 8, 8, 0.04), 0 8px 24px -18px rgba(8, 8, 8, 0.22);
+  }
+
+  .wordmark {
+    text-transform: uppercase;
+    font-weight: 600;
+    letter-spacing: 0.18em;
+  }
+
+  .skip-link {
+    @apply absolute left-3 top-3 z-[100] -translate-y-20 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground transition-transform;
+  }
+
+  .skip-link:focus {
+    @apply translate-y-0;
+  }
+}
+
+/* ---------- Splash ---------- */
+@keyframes ts-tile-in {
+  from {
+    opacity: 0;
+    transform: translate(var(--dx), var(--dy)) scale(0.45);
+  }
+  to {
+    opacity: 1;
+    transform: translate(0, 0) scale(1);
+  }
+}
+
+@keyframes ts-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.06);
+  }
+}
+
+@keyframes ts-wordmark {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+    letter-spacing: 0.4em;
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+    letter-spacing: 0.18em;
+  }
+}
+
+@keyframes ts-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes ts-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.ts-tile {
+  animation: ts-tile-in 0.8s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.ts-mosaic {
+  animation: ts-pulse 0.3s ease-in-out 0.9s both;
+}
+
+.ts-wordmark {
+  animation: ts-wordmark 0.7s cubic-bezier(0.16, 1, 0.3, 1) 1s both;
+}
+
+.ts-tagline {
+  animation: ts-fade-up 0.5s ease-out 1.5s both;
+}
+
+.ts-progress {
+  animation: ts-fade 0.3s ease-out 0.4s both;
+}
+
+.ts-foot {
+  animation: ts-fade 0.6s ease-out 1.9s both;
+}
+
+.ts-exit {
+  opacity: 0;
+  transform: scale(1.02);
+  transition: opacity 350ms ease, transform 350ms ease;
+}
+
+.reduce-motion .ts-tile,
+.reduce-motion .ts-mosaic,
+.reduce-motion .ts-wordmark,
+.reduce-motion .ts-tagline,
+.reduce-motion .ts-progress,
+.reduce-motion .ts-foot {
+  animation: ts-fade 1.2s ease-out both;
+}
+
+.reduce-motion .ts-mosaic,
+.reduce-motion .ts-tile {
+  animation-name: ts-fade;
+}
+
+@media print {
+  .no-print,
+  aside,
+  header,
+  nav {
+    display: none !important;
+  }
+  body {
+    background: #fff !important;
+  }
+  main {
+    margin-left: 0 !important;
+    padding: 0 !important;
+  }
+  .print-block {
+    break-inside: avoid;
+  }
+}

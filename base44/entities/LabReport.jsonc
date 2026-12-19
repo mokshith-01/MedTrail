@@ -1,0 +1,98 @@
+{
+  "name": "LabReport",
+  "type": "object",
+  "properties": {
+    "patientId": {
+      "type": "string"
+    },
+    "hospitalId": {
+      "type": "string"
+    },
+    "date": {
+      "type": "string"
+    },
+    "category": {
+      "type": "string",
+      "enum": [
+        "blood",
+        "urine",
+        "imaging",
+        "cardiac",
+        "other"
+      ],
+      "enumColors": [
+        "red",
+        "yellow",
+        "blue",
+        "pink",
+        "gray"
+      ]
+    },
+    "title": {
+      "type": "string"
+    },
+    "tests": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "value": {
+            "type": "string"
+          },
+          "unit": {
+            "type": "string"
+          },
+          "refLow": {
+            "type": "number"
+          },
+          "refHigh": {
+            "type": "number"
+          },
+          "flag": {
+            "type": "string",
+            "enum": [
+              "normal",
+              "low",
+              "high",
+              "critical"
+            ]
+          },
+          "loincCode": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "findingsText": {
+      "type": "string"
+    },
+    "fileKey": {
+      "type": "string"
+    },
+    "source": {
+      "type": "string",
+      "enum": [
+        "hospital",
+        "patient-uploaded"
+      ],
+      "enumColors": [
+        "blue",
+        "yellow"
+      ]
+    },
+    "verified": {
+      "type": "boolean"
+    },
+    "reviewedBy": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "patientId",
+    "date",
+    "title"
+  ]
+}

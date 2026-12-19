@@ -1,0 +1,70 @@
+{
+  "name": "Consent",
+  "type": "object",
+  "properties": {
+    "patientId": {
+      "type": "string"
+    },
+    "doctorId": {
+      "type": "string"
+    },
+    "hospitalId": {
+      "type": "string"
+    },
+    "scope": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "requested",
+        "active",
+        "denied",
+        "revoked",
+        "expired"
+      ],
+      "enumColors": [
+        "yellow",
+        "green",
+        "gray",
+        "red",
+        "gray"
+      ]
+    },
+    "createdAt": {
+      "type": "string"
+    },
+    "expiresAt": {
+      "type": "string"
+    },
+    "method": {
+      "type": "string",
+      "enum": [
+        "otp",
+        "qr",
+        "appointment",
+        "request"
+      ],
+      "enumColors": [
+        "aqua",
+        "teal",
+        "blue",
+        "gray"
+      ]
+    },
+    "reason": {
+      "type": "string"
+    },
+    "requestedBy": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "patientId",
+    "doctorId",
+    "status"
+  ]
+}

@@ -1,0 +1,53 @@
+{
+  "name": "AuditEntry",
+  "type": "object",
+  "properties": {
+    "ts": {
+      "type": "string"
+    },
+    "actorRole": {
+      "type": "string"
+    },
+    "actorId": {
+      "type": "string"
+    },
+    "actorLabel": {
+      "type": "string"
+    },
+    "action": {
+      "type": "string"
+    },
+    "patientId": {
+      "type": "string"
+    },
+    "resource": {
+      "type": "string"
+    },
+    "details": {
+      "type": "string"
+    },
+    "outcome": {
+      "type": "string",
+      "enum": [
+        "allowed",
+        "denied",
+        "info"
+      ],
+      "enumColors": [
+        "green",
+        "red",
+        "gray"
+      ]
+    },
+    "prevHash": {
+      "type": "string"
+    },
+    "hash": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "ts",
+    "action"
+  ]
+}

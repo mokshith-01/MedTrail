@@ -1,0 +1,48 @@
+{
+  "name": "EmergencyAccess",
+  "type": "object",
+  "properties": {
+    "patientId": {
+      "type": "string"
+    },
+    "responderName": {
+      "type": "string"
+    },
+    "responderIdNo": {
+      "type": "string"
+    },
+    "organisation": {
+      "type": "string"
+    },
+    "reason": {
+      "type": "string"
+    },
+    "method": {
+      "type": "string",
+      "enum": [
+        "otp",
+        "break-glass",
+        "qr"
+      ],
+      "enumColors": [
+        "green",
+        "red",
+        "aqua"
+      ]
+    },
+    "startedAt": {
+      "type": "string"
+    },
+    "endsAt": {
+      "type": "string"
+    },
+    "endedAt": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "patientId",
+    "responderName",
+    "startedAt"
+  ]
+}
