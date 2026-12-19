@@ -1,0 +1,7 @@
+{
+  "buildCommand": "npx vite build --config vite.vercel.config.js",
+  "outputDirectory": "dist-vercel",
+  "rewrites": [
+    { "source": "/(.*)", "destination": "/index.html" }
+  ]
+}
