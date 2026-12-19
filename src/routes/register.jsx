@@ -3,8 +3,9 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { ArrowLeft, ArrowRight, Building2, Stethoscope, Users } from "lucide-react";
 import { toast } from "sonner";
 import Logo from "@/components/brand/Logo";
-import { BRAND } from "@/lib/brand";
+import LanguageSwitcher from "@/components/common/LanguageSwitcher";
 import { useSession } from "@/lib/session";
+import { useT } from "@/lib/i18n";
 import {
   ensureSeeded,
   getHospitals,
@@ -18,15 +19,9 @@ export const Route = createFileRoute("/register")({
   validateSearch: (search) => ({
     role: typeof search.role === "string" ? search.role : undefined,
   }),
-  head: () => ({ meta: [{ title: "Create your account — Meditrail" }] }),
+  head: () => ({ meta: [{ title: "Create account — Meditrail" }] }),
   component: RegisterPage,
 });
-
-const TABS = [
-  { id: "patient", label: "Patient", icon: Users },
-  { id: "doctor", label: "Doctor", icon: Stethoscope },
-  { id: "hospital", label: "Hospital", icon: Building2 },
-];
 
 const EMPTY = {
   name: "",
@@ -46,14 +41,12 @@ const EMPTY = {
 };
 
 const inputCls =
-  "mt-1.5 w-full rounded-xl border border-border bg-background px-3 py-2.5 text-[13.5px] outline-none focus:border-teal";
+  "mt-1.5 h-12 w-full rounded-xl border border-border bg-background px-3.5 text-[15px] text-ink outline-none focus:border-teal focus:ring-2 focus:ring-teal/20";
 
 function Field({ label, children, className }) {
   return (
     <label className={cn("block", className)}>
-      <span className="text-[11px] font-semibold uppercase tracking-wide text-ink-500">
-        {label}
-      </span>
+      <span className="text-[14px] font-semibold text-ink-700">{label}</span>
       {children}
     </label>
   );
@@ -62,8 +55,10 @@ function Field({ label, children, className }) {
 function RegisterPage() {
   const navigate = useNavigate();
   const session = useSession();
+  const t = useT();
   const search = Route.useSearch();
-  const initialRole = TABS.some((t) => t.id === search.role) ? search.role : "patient";
+  const validRoles = ["patient", "doctor", "hospital"];
+  const initialRole = validRoles.includes(search.role) ? search.role : "patient";
 
   const [role, setRole] = useState(initialRole);
   const [form, setForm] = useState(EMPTY);
@@ -84,23 +79,30 @@ function RegisterPage() {
 
   const set = (key) => (e) => setForm((f) => ({ ...f, [key]: e.target.value }));
 
+  const tabs = [
+    { id: "patient", label: t("reg_tab_patient"), icon: Users },
+    { id: "doctor", label: t("reg_tab_doctor"), icon: Stethoscope },
+    { id: "hospital", label: t("reg_tab_hospital"), icon: Building2 },
+  ];
+
   const submit = async (e) => {
     e.preventDefault();
     setError("");
+
     if (!form.name.trim()) {
-      setError("Enter your name.");
+      setError(t("reg_name_required"));
       return;
     }
     if (role === "patient" && (!form.dob || !form.phone.trim())) {
-      setError("Date of birth and phone number are required.");
+      setError(t("reg_patient_required"));
       return;
     }
     if (role === "doctor" && (!form.hospitalId || !form.department.trim() || !form.medicalRegNo.trim())) {
-      setError("Hospital, department and medical registration number are required.");
+      setError(t("reg_doctor_required"));
       return;
     }
     if (role === "hospital" && (!form.city.trim() || !form.regNo.trim())) {
-      setError("City and hospital registration number are required.");
+      setError(t("reg_hospital_required"));
       return;
     }
 
@@ -117,6 +119,7 @@ function RegisterPage() {
           bloodGroup: form.bloodGroup.trim(),
           abhaNumber: form.abhaNumber.trim(),
           abhaLinked: false,
+          language: session.lang,
         });
         session.login({
           role: "patient",
@@ -124,12 +127,14 @@ function RegisterPage() {
           profileId: patient.id,
           lang: session.lang,
         });
-        toast.success(`Account created · ${patient.tesseraId}`);
+        toast.success(`${t("reg_success_patient")} · ${patient.tesseraId}`);
         navigate({ to: "/p/home" });
       } else if (role === "doctor") {
         const doctor = await registerDoctor({
           name: form.name.trim(),
+          phone: form.phone.trim(),
           hospitalId: form.hospitalId,
+          hospitalIds: [form.hospitalId],
           department: form.department.trim(),
           medicalRegNo: form.medicalRegNo.trim(),
           council: form.council.trim(),
@@ -143,20 +148,21 @@ function RegisterPage() {
           availability: "",
         });
         session.login({ role: "doctor", actorId: doctor.id, profileId: doctor.id });
-        toast.success("Doctor account created · pending hospital verification");
+        toast.success(t("reg_success_doctor"));
         navigate({ to: "/d/home" });
       } else {
         const hospital = await registerHospital({
           name: form.name.trim(),
+          phone: form.phone.trim(),
           city: form.city.trim(),
           regNo: form.regNo.trim(),
         });
         session.login({ role: "admin", actorId: hospital.id, profileId: hospital.id });
-        toast.success("Hospital workspace created");
+        toast.success(t("reg_success_hospital"));
         navigate({ to: "/a/home" });
       }
     } catch {
-      setError("Could not create the account. Please try again.");
+      setError(t("common_error_generic"));
     } finally {
       setBusy(false);
     }
@@ -164,93 +170,95 @@ function RegisterPage() {
 
   return (
     <div className="flex min-h-screen flex-col bg-background">
-      <div className="mx-auto w-full max-w-[600px] flex-1 px-5 py-8">
+      <header className="border-b border-border/70 bg-card/90 backdrop-blur">
+        <div className="mx-auto flex min-h-[68px] max-w-[1180px] items-center justify-between gap-3 px-5">
+          <Link to="/" aria-label="Meditrail home" className="shrink-0">
+            <Logo size={34} />
+          </Link>
+          <LanguageSwitcher />
+        </div>
+      </header>
+
+      <div className="mx-auto w-full max-w-[640px] flex-1 px-5 py-8">
         <button
           onClick={() => navigate({ to: "/" })}
-          className="mb-8 inline-flex items-center gap-1.5 text-[12px] font-medium text-ink-500 transition hover:text-teal"
+          className="mb-6 inline-flex min-h-[48px] items-center gap-2 text-[14px] font-medium text-ink-500 transition hover:text-teal"
         >
-          <ArrowLeft className="h-3.5 w-3.5" /> Back
+          <ArrowLeft className="h-4 w-4" /> {t("common_back")}
         </button>
 
-        <Logo size={40} />
-        <h1 className="mt-6 text-[26px] font-semibold tracking-[-0.01em] text-ink">
-          Create your {BRAND.displayName} account
+        <h1 className="text-[28px] font-semibold tracking-[-0.01em] text-ink">
+          {t("reg_title")}
         </h1>
-        <p className="mt-1.5 text-[13px] leading-relaxed text-ink-500">
-          Choose the role that fits you. Everything you create here stays in this fictional
-          demonstration environment.
-        </p>
+        <p className="mt-1.5 text-[16px] leading-relaxed text-ink-500">{t("reg_subtitle")}</p>
 
-        <div className="mt-6 grid grid-cols-3 gap-1.5 rounded-2xl border border-border bg-card p-1.5">
-          {TABS.map((t) => (
+        <div className="mt-6 grid grid-cols-3 gap-2 rounded-2xl border border-border bg-card p-1.5">
+          {tabs.map((tab) => (
             <button
-              key={t.id}
+              key={tab.id}
               type="button"
               onClick={() => {
-                setRole(t.id);
+                setRole(tab.id);
                 setError("");
               }}
               className={cn(
-                "flex items-center justify-center gap-1.5 rounded-xl px-2 py-2.5 text-[12.5px] font-semibold transition",
-                role === t.id ? "bg-teal text-white" : "text-ink-500 hover:bg-teal-50 hover:text-teal",
+                "flex min-h-[48px] items-center justify-center gap-1.5 rounded-xl px-2 text-[14px] font-semibold transition",
+                role === tab.id ? "bg-teal text-white" : "text-ink-500 hover:bg-teal-50 hover:text-teal",
               )}
-              aria-pressed={role === t.id}
+              aria-pressed={role === tab.id}
             >
-              <t.icon className="h-4 w-4" /> {t.label}
+              <tab.icon className="h-4 w-4" /> {tab.label}
             </button>
           ))}
         </div>
 
-        <form onSubmit={submit} className="mt-4 rounded-2xl border border-border bg-card p-5">
+        <form onSubmit={submit} className="mt-4 rounded-2xl border border-border bg-card p-6">
           <div className="grid gap-4 sm:grid-cols-2">
-            <Field label="Full name" className="sm:col-span-2">
+            <Field label={role === "hospital" ? t("reg_hospital_name") : t("reg_full_name")} className="sm:col-span-2">
+              <input value={form.name} onChange={set("name")} className={inputCls} autoComplete="name" required />
+            </Field>
+
+            <Field label={t("auth_mobile_label")} className="sm:col-span-2">
               <input
-                value={form.name}
-                onChange={set("name")}
-                placeholder={role === "doctor" ? "Dr. Meera Iyer" : role === "hospital" ? "Hospital name" : "Your full name"}
+                type="tel"
+                inputMode="tel"
+                value={form.phone}
+                onChange={set("phone")}
+                placeholder={t("auth_mobile_placeholder")}
                 className={inputCls}
-                autoComplete="name"
+                required={role === "patient"}
               />
             </Field>
 
             {role === "patient" && (
               <>
-                <Field label="Date of birth">
-                  <input type="date" value={form.dob} onChange={set("dob")} className={inputCls} />
+                <Field label={t("reg_dob")}>
+                  <input type="date" value={form.dob} onChange={set("dob")} className={inputCls} required />
                 </Field>
-                <Field label="Sex">
+                <Field label={t("reg_sex")}>
                   <select value={form.sex} onChange={set("sex")} className={inputCls}>
-                    <option value="female">Female</option>
-                    <option value="male">Male</option>
-                    <option value="other">Other</option>
+                    <option value="female">{t("reg_female")}</option>
+                    <option value="male">{t("reg_male")}</option>
+                    <option value="other">{t("reg_other")}</option>
                   </select>
                 </Field>
-                <Field label="Phone number">
-                  <input
-                    value={form.phone}
-                    onChange={set("phone")}
-                    placeholder="98490 11234"
-                    inputMode="tel"
-                    className={inputCls}
-                  />
+                <Field label={t("common_city")}>
+                  <input value={form.city} onChange={set("city")} className={inputCls} />
                 </Field>
-                <Field label="City">
-                  <input value={form.city} onChange={set("city")} placeholder="Hyderabad" className={inputCls} />
+                <Field label={t("reg_blood_group")}>
+                  <input value={form.bloodGroup} onChange={set("bloodGroup")} className={inputCls} />
                 </Field>
-                <Field label="Blood group (optional)">
-                  <input value={form.bloodGroup} onChange={set("bloodGroup")} placeholder="B+" className={inputCls} />
-                </Field>
-                <Field label="ABHA number (optional)">
-                  <input value={form.abhaNumber} onChange={set("abhaNumber")} placeholder="14-digit number" className={inputCls} />
+                <Field label={t("reg_abha")} className="sm:col-span-2">
+                  <input value={form.abhaNumber} onChange={set("abhaNumber")} className={inputCls} />
                 </Field>
               </>
             )}
 
             {role === "doctor" && (
               <>
-                <Field label="Hospital">
-                  <select value={form.hospitalId} onChange={set("hospitalId")} className={inputCls}>
-                    <option value="">Choose a hospital</option>
+                <Field label={t("reg_hospital")}>
+                  <select value={form.hospitalId} onChange={set("hospitalId")} className={inputCls} required>
+                    <option value="">{t("reg_choose_hospital")}</option>
                     {hospitals.map((h) => (
                       <option key={h.id} value={h.id}>
                         {h.name}
@@ -258,51 +266,44 @@ function RegisterPage() {
                     ))}
                   </select>
                 </Field>
-                <Field label="Department">
-                  <input value={form.department} onChange={set("department")} placeholder="Cardiology" className={inputCls} />
+                <Field label={t("reg_department")}>
+                  <input value={form.department} onChange={set("department")} className={inputCls} required />
                 </Field>
-                <Field label="Medical registration number">
-                  <input value={form.medicalRegNo} onChange={set("medicalRegNo")} placeholder="TSMC-2011-44821" className={inputCls} />
+                <Field label={t("reg_medical_reg")}>
+                  <input value={form.medicalRegNo} onChange={set("medicalRegNo")} className={inputCls} required />
                 </Field>
-                <Field label="Medical council">
-                  <input value={form.council} onChange={set("council")} placeholder="Telangana Medical Council" className={inputCls} />
+                <Field label={t("reg_council")}>
+                  <input value={form.council} onChange={set("council")} className={inputCls} />
                 </Field>
-                <Field label="Qualifications (comma separated)">
-                  <input value={form.qualifications} onChange={set("qualifications")} placeholder="MBBS, MD" className={inputCls} />
+                <Field label={t("reg_qualifications")}>
+                  <input value={form.qualifications} onChange={set("qualifications")} className={inputCls} />
                 </Field>
-                <Field label="Years of experience">
-                  <input
-                    value={form.experienceYears}
-                    onChange={set("experienceYears")}
-                    inputMode="numeric"
-                    placeholder="8"
-                    className={inputCls}
-                  />
+                <Field label={t("reg_experience")}>
+                  <input value={form.experienceYears} onChange={set("experienceYears")} inputMode="numeric" className={inputCls} />
                 </Field>
               </>
             )}
 
             {role === "hospital" && (
               <>
-                <Field label="City">
-                  <input value={form.city} onChange={set("city")} placeholder="Hyderabad" className={inputCls} />
+                <Field label={t("common_city")}>
+                  <input value={form.city} onChange={set("city")} className={inputCls} required />
                 </Field>
-                <Field label="Hospital registration number">
-                  <input value={form.regNo} onChange={set("regNo")} placeholder="TG-HOSP-0421" className={inputCls} />
+                <Field label={t("reg_hospital_reg")}>
+                  <input value={form.regNo} onChange={set("regNo")} className={inputCls} required />
                 </Field>
               </>
             )}
           </div>
 
           {role === "doctor" && (
-            <p className="mt-4 rounded-xl bg-orange-100 px-3.5 py-2.5 text-[12px] leading-relaxed text-ink-700">
-              New doctor accounts start as <span className="font-semibold">pending verification</span>.
-              A hospital administrator must approve the profile before it can open patient records.
+            <p className="mt-4 rounded-xl bg-orange-100 px-4 py-3 text-[14px] leading-relaxed text-ink-700">
+              {t("reg_doctor_pending_note")}
             </p>
           )}
 
           {error && (
-            <p className="mt-4 text-[12.5px] font-medium text-critical" role="alert">
+            <p className="mt-4 text-[14px] font-medium text-critical" role="alert">
               {error}
             </p>
           )}
@@ -310,21 +311,18 @@ function RegisterPage() {
           <button
             type="submit"
             disabled={busy}
-            className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl bg-teal px-4 py-3 text-[13.5px] font-semibold text-white transition hover:bg-teal-900 disabled:opacity-60"
+            className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl bg-teal px-4 py-3 text-[15px] font-semibold text-white transition hover:bg-teal-900 disabled:opacity-60"
           >
-            {busy ? "Creating your account…" : "Create account"} <ArrowRight className="h-4 w-4" />
+            {busy ? t("common_saving") : t("common_create_account")} <ArrowRight className="h-4 w-4" />
           </button>
         </form>
 
-        <div className="mt-5 flex flex-wrap items-center justify-between gap-2 text-[12.5px] text-ink-500">
-          <span>
-            Already have an account?{" "}
-            <Link to="/login" className="font-semibold text-teal hover:underline">
-              Sign in
-            </Link>
-          </span>
-          <span className="text-[11px] uppercase tracking-[0.14em]">{BRAND.disclaimer}</span>
-        </div>
+        <p className="mt-5 text-[15px] text-ink-500">
+          {t("auth_already_have")}{" "}
+          <Link to="/login" className="font-semibold text-teal hover:underline">
+            {t("common_signin")}
+          </Link>
+        </p>
       </div>
     </div>
   );

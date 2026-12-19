@@ -35,7 +35,7 @@ export default function TimelineItem({ item, hospitals, defaultOpen = false }) {
         >
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="text-[11px] font-semibold uppercase tracking-[0.1em] text-ink-500">
+              <span className="text-[14px] font-semibold uppercase tracking-[0.1em] text-ink-500">
                 {fmtDate(item.date)}
               </span>
               <HospitalChip hospitals={hospitals} hospitalId={item.hospitalId} />
@@ -45,11 +45,11 @@ export default function TimelineItem({ item, hospitals, defaultOpen = false }) {
               {raw.status === "draft" && <StatusPill status="draft" />}
             </div>
             <h3 className="mt-1.5 text-[15px] font-semibold leading-snug text-ink">{item.title}</h3>
-            <p className="mt-0.5 line-clamp-2 text-[12.5px] leading-relaxed text-ink-500">
+            <p className="mt-0.5 line-clamp-2 text-[14px] leading-relaxed text-ink-500">
               {item.summary || meta.label}
             </p>
             {item.doctorName && (
-              <p className="mt-1 text-[11.5px] font-medium text-teal">{item.doctorName}</p>
+              <p className="mt-1 text-[14px] font-medium text-teal">{item.doctorName}</p>
             )}
           </div>
           <ChevronDown
@@ -58,7 +58,7 @@ export default function TimelineItem({ item, hospitals, defaultOpen = false }) {
         </button>
 
         {open && (
-          <div className="border-t border-border bg-muted/40 px-4 py-4 text-[13px] leading-relaxed text-ink-700">
+          <div className="border-t border-border bg-muted/40 px-4 py-4 text-[14px] leading-relaxed text-ink-700">
             {item.kind === "encounter" && (
               <div className="space-y-3">
                 <Detail label="Type" value={raw.type} />
@@ -79,9 +79,9 @@ export default function TimelineItem({ item, hospitals, defaultOpen = false }) {
               <div className="space-y-3">
                 {(raw.tests || []).length > 0 && (
                   <div className="overflow-x-auto">
-                    <table className="w-full text-[12.5px]">
+                    <table className="w-full text-[14px]">
                       <thead>
-                        <tr className="text-left text-[11px] uppercase tracking-wide text-ink-500">
+                        <tr className="text-left text-[14px] uppercase tracking-wide text-ink-500">
                           <th className="py-1.5 pr-3">Test</th>
                           <th className="py-1.5 pr-3">Value</th>
                           <th className="py-1.5 pr-3">Reference</th>
@@ -109,12 +109,12 @@ export default function TimelineItem({ item, hospitals, defaultOpen = false }) {
                 )}
                 {raw.findingsText && <p>{raw.findingsText}</p>}
                 {raw.source === "patient-uploaded" && (
-                  <p className="text-[11.5px] text-ink-500">
+                  <p className="text-[14px] text-ink-500">
                     Uploaded by the patient. Not yet reviewed by a clinician.
                   </p>
                 )}
                 {raw.reviewedBy && (
-                  <p className="text-[11.5px] text-teal">Reviewed by {raw.reviewedBy}</p>
+                  <p className="text-[14px] text-teal">Reviewed by {raw.reviewedBy}</p>
                 )}
               </div>
             )}
@@ -152,7 +152,7 @@ function Detail({ label, value }) {
   if (!value) return null;
   return (
     <p>
-      <span className="text-[11px] font-semibold uppercase tracking-[0.1em] text-ink-500">
+      <span className="text-[14px] font-semibold uppercase tracking-[0.1em] text-ink-500">
         {label}:{" "}
       </span>
       <span className="text-ink-700">{value}</span>

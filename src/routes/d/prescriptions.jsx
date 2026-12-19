@@ -30,7 +30,7 @@ function DoctorPrescriptions() {
     <div>
       <PageHeader
         title="Prescriptions issued"
-        subtitle={`${hospital?.name || ""} · numbered and signed in the prototype`}
+        subtitle={`${hospital?.name || ""} · numbered and digitally recorded`}
       />
 
       {items.length === 0 ? (
@@ -42,23 +42,23 @@ function DoctorPrescriptions() {
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <div>
                   <p className="text-[14px] font-semibold text-ink">{p.number}</p>
-                  <p className="text-[12px] text-ink-500">
+                  <p className="text-[14px] text-ink-500">
                     {patients.find((x) => x.id === p.patientId)?.name || "Patient"} · {fmtDateTime(p.issuedAt)}
                   </p>
                 </div>
-                <span className="text-[11px] uppercase tracking-wide text-ink-500">
+                <span className="text-[14px] uppercase tracking-wide text-ink-500">
                   {doctor.medicalRegNo}
                 </span>
               </div>
               <ul className="mt-3 space-y-1.5">
                 {(p.items || []).map((i) => (
-                  <li key={i.drug} className="text-[12.5px] text-ink-700">
+                  <li key={i.drug} className="text-[14px] text-ink-700">
                     <span className="font-medium text-ink">{i.drug}</span> · {i.frequency} · {i.durationDays} days
                     {i.instructions ? ` · ${i.instructions}` : ""}
                   </li>
                 ))}
               </ul>
-              {p.notes && <p className="mt-2 text-[11.5px] text-ink-500">{p.notes}</p>}
+              {p.notes && <p className="mt-2 text-[14px] text-ink-500">{p.notes}</p>}
             </SectionCard>
           ))}
         </div>

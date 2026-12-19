@@ -111,7 +111,7 @@ function DoctorPatientPage() {
   if (denied) {
     return (
       <div>
-        <Link to="/d/patients" className="mb-5 inline-flex items-center gap-1.5 text-[12px] font-medium text-ink-500">
+        <Link to="/d/patients" className="mb-5 inline-flex items-center gap-1.5 text-[14px] font-medium text-ink-500">
           <ArrowLeft className="h-3.5 w-3.5" /> Back to patients
         </Link>
         <div className="surface p-6">
@@ -119,7 +119,7 @@ function DoctorPatientPage() {
             <Lock className="h-5 w-5" />
           </span>
           <h1 className="mt-4 text-[19px] font-semibold text-ink">{denied.message}</h1>
-          <p className="mt-1.5 text-[13px] leading-relaxed text-ink-500">
+          <p className="mt-1.5 text-[14px] leading-relaxed text-ink-500">
             {denied.message === DENY_COPY["no-consent"] || denied.message.includes("Consent")
               ? "Ask the patient to approve access from their app, or use the OTP they read out to you."
               : denied.message}
@@ -127,18 +127,18 @@ function DoctorPatientPage() {
 
           {denied.patient && (
             <div className="mt-4 rounded-xl bg-muted p-3">
-              <p className="text-[13px] font-semibold text-ink">{denied.patient.name}</p>
-              <p className="text-[11.5px] text-ink-500">
+              <p className="text-[14px] font-semibold text-ink">{denied.patient.name}</p>
+              <p className="text-[14px] text-ink-500">
                 {ageFromDob(denied.patient.dob)} yrs · {denied.patient.tesseraId}
               </p>
             </div>
           )}
 
           <div className="mt-5">
-            <p className="text-[11px] font-semibold uppercase tracking-wide text-ink-500">Request</p>
+            <p className="text-[14px] font-semibold uppercase tracking-wide text-ink-500">Request</p>
             <div className="mt-1.5 grid gap-1.5 sm:grid-cols-2">
               {CATEGORIES.map((cat) => (
-                <label key={cat} className="flex items-center gap-2 text-[12px] text-ink-700">
+                <label key={cat} className="flex items-center gap-2 text-[14px] text-ink-700">
                   <input
                     type="checkbox"
                     checked={scope.includes(cat)}
@@ -155,12 +155,12 @@ function DoctorPatientPage() {
               value={reason}
               onChange={(e) => setReason(e.target.value)}
               placeholder="Reason the patient will read"
-              className="mt-2 w-full rounded-xl border border-border bg-background px-3 py-2.5 text-[13px] outline-none focus:border-teal"
+              className="mt-2 w-full rounded-xl border border-border bg-background px-3 py-2.5 text-[14px] outline-none focus:border-teal"
             />
             <button
               onClick={sendRequest}
               disabled={requested}
-              className="mt-3 inline-flex items-center gap-1.5 rounded-xl bg-teal px-4 py-2.5 text-[13px] font-semibold text-white disabled:opacity-60"
+              className="mt-3 inline-flex items-center gap-1.5 rounded-xl bg-teal px-4 py-2.5 text-[14px] font-semibold text-white disabled:opacity-60"
             >
               <Plus className="h-4 w-4" /> {requested ? "Request sent" : "Request consent"}
             </button>
@@ -186,7 +186,7 @@ function DoctorPatientPage() {
 
   return (
     <div>
-      <Link to="/d/patients" className="mb-4 inline-flex items-center gap-1.5 text-[12px] font-medium text-ink-500">
+      <Link to="/d/patients" className="mb-4 inline-flex items-center gap-1.5 text-[14px] font-medium text-ink-500">
         <ArrowLeft className="h-3.5 w-3.5" /> Back to patients
       </Link>
 
@@ -200,14 +200,14 @@ function DoctorPatientPage() {
             </Badge>
             <button
               onClick={exportBundle}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-card px-3 py-2.5 text-[12px] font-semibold text-ink-700"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-card px-3 py-2.5 text-[14px] font-semibold text-ink-700"
             >
               <Download className="h-3.5 w-3.5" /> Export
             </button>
             <Link
               to="/d/consult/$patientId"
               params={{ patientId: data.patient.id }}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-teal px-3.5 py-2.5 text-[12.5px] font-semibold text-white"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-teal px-3.5 py-2.5 text-[14px] font-semibold text-white"
             >
               <Stethoscope className="h-3.5 w-3.5" /> New consultation
             </Link>
@@ -219,7 +219,7 @@ function DoctorPatientPage() {
         <div className="mb-4 flex flex-wrap items-center gap-2 rounded-2xl border border-[#F3CFCB] bg-[#FBE7E5] px-4 py-2.5">
           <AlertTriangle className="h-4 w-4 text-critical" />
           {(data.patient.allergies || []).map((a) => (
-            <span key={a.substance} className="text-[12px] font-semibold text-critical">
+            <span key={a.substance} className="text-[14px] font-semibold text-critical">
               {a.substance}
               <span className="ml-1 font-normal text-ink-700">({a.reaction}, {a.severity})</span>
             </span>
@@ -238,7 +238,7 @@ function DoctorPatientPage() {
             key={t.id}
             onClick={() => setTab(t.id)}
             className={cn(
-              "flex-1 rounded-full px-3 py-2 text-[12px] font-semibold transition",
+              "flex-1 rounded-full px-3 py-2 text-[14px] font-semibold transition",
               tab === t.id ? "bg-teal text-white" : "text-ink-500",
             )}
           >
@@ -250,17 +250,17 @@ function DoctorPatientPage() {
       {tab === "summary" && (
         <div className="space-y-3">
           <div className="surface p-4">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-teal">
+            <p className="text-[14px] font-semibold uppercase tracking-[0.14em] text-teal">
               Auto-generated summary
             </p>
-            <p className="mt-1.5 text-[11.5px] leading-relaxed text-ink-500">
+            <p className="mt-1.5 text-[14px] leading-relaxed text-ink-500">
               From {summary.meta.recordCount} records across {summary.meta.hospitalCount} hospitals on{" "}
               {fmtDateTime(summary.meta.generatedAt)}. Clinician must verify.
             </p>
           </div>
           {summary.sections.map((section) => (
             <section key={section.title} className="surface p-4">
-              <h3 className="text-[11px] font-semibold uppercase tracking-[0.14em] text-teal">
+              <h3 className="text-[14px] font-semibold uppercase tracking-[0.14em] text-teal">
                 {section.title}
               </h3>
               <ul className="mt-2 space-y-1.5">
@@ -268,7 +268,7 @@ function DoctorPatientPage() {
                   <li
                     key={i}
                     className={cn(
-                      "text-[13px] leading-relaxed",
+                      "text-[14px] leading-relaxed",
                       line.critical ? "text-critical" : "text-ink-700",
                     )}
                   >
@@ -276,7 +276,7 @@ function DoctorPatientPage() {
                     {(line.cites || []).map((c) => (
                       <span
                         key={c}
-                        className="ml-1.5 rounded border border-border bg-muted px-1 py-0.5 text-[10px] font-semibold text-ink-500"
+                        className="ml-1.5 rounded border border-border bg-muted px-1 py-0.5 text-[14px] font-semibold text-ink-500"
                       >
                         {c}
                       </span>
@@ -292,7 +292,7 @@ function DoctorPatientPage() {
       {tab === "timeline" && (
         <div>
           {data.encounters.length === 0 ? (
-            <p className="text-[13px] text-ink-500">No encounters shared.</p>
+            <p className="text-[14px] text-ink-500">No encounters shared.</p>
           ) : (
             data.encounters.map((e) => (
               <TimelineItem
@@ -317,14 +317,14 @@ function DoctorPatientPage() {
       {tab === "reports" && (
         <div className="space-y-3">
           {data.labs.length === 0 ? (
-            <p className="text-[13px] text-ink-500">No reports shared.</p>
+            <p className="text-[14px] text-ink-500">No reports shared.</p>
           ) : (
             data.labs.map((r) => (
               <SectionCard key={r.id}>
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
-                    <p className="text-[13.5px] font-semibold text-ink">{r.title}</p>
-                    <p className="text-[11.5px] text-ink-500">{fmtDate(r.date)}</p>
+                    <p className="text-[14px] font-semibold text-ink">{r.title}</p>
+                    <p className="text-[14px] text-ink-500">{fmtDate(r.date)}</p>
                   </div>
                   <div className="flex items-center gap-2">
                     <HospitalChip hospitals={data.hospitals} hospitalId={r.hospitalId} />
@@ -332,7 +332,7 @@ function DoctorPatientPage() {
                   </div>
                 </div>
                 {(r.tests || []).length > 0 && (
-                  <table className="mt-3 w-full text-[12.5px]">
+                  <table className="mt-3 w-full text-[14px]">
                     <tbody>
                       {(r.tests || []).map((t) => (
                         <tr key={t.name} className="border-t border-border/60">
@@ -352,7 +352,7 @@ function DoctorPatientPage() {
                   </table>
                 )}
                 {r.findingsText && (
-                  <p className="mt-2 text-[12.5px] leading-relaxed text-ink-700">{r.findingsText}</p>
+                  <p className="mt-2 text-[14px] leading-relaxed text-ink-700">{r.findingsText}</p>
                 )}
                 {!r.verified && (
                   <button
@@ -362,7 +362,7 @@ function DoctorPatientPage() {
                       await load();
                       toast.success("Marked as reviewed");
                     }}
-                    className="mt-3 rounded-lg border border-teal/40 px-3 py-1.5 text-[11.5px] font-semibold text-teal"
+                    className="mt-3 rounded-lg border border-teal/40 px-3 py-1.5 text-[14px] font-semibold text-teal"
                   >
                     Mark as reviewed
                   </button>
@@ -376,16 +376,16 @@ function DoctorPatientPage() {
       {tab === "meds" && (
         <SectionCard title="Medications">
           {data.medications.length === 0 ? (
-            <p className="text-[13px] text-ink-500">No medicines shared.</p>
+            <p className="text-[14px] text-ink-500">No medicines shared.</p>
           ) : (
             <ul className="divide-y divide-border">
               {data.medications.map((m) => (
                 <li key={m.id} className="flex items-center justify-between gap-2 py-2.5">
                   <div>
-                    <p className="flex items-center gap-1.5 text-[13px] font-medium text-ink">
+                    <p className="flex items-center gap-1.5 text-[14px] font-medium text-ink">
                       <Pill className="h-3.5 w-3.5 text-teal" /> {m.name} {m.dose}
                     </p>
-                    <p className="text-[11px] text-ink-500">
+                    <p className="text-[14px] text-ink-500">
                       {(m.times || []).join(", ")} · {m.prescribedBy || "—"}
                     </p>
                   </div>
@@ -397,7 +397,7 @@ function DoctorPatientPage() {
         </SectionCard>
       )}
 
-      <p className="mt-6 flex items-center justify-center gap-1.5 text-[11px] text-ink-500">
+      <p className="mt-6 flex items-center justify-center gap-1.5 text-[14px] text-ink-500">
         <FileText className="h-3 w-3" /> Every view of this record is written to the patient's audit log.
       </p>
     </div>

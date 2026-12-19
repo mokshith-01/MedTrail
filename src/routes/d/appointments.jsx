@@ -67,7 +67,7 @@ function DoctorAppointments() {
             key={m.id}
             onClick={() => setMode(m.id)}
             className={cn(
-              "flex-1 rounded-full px-3 py-2 text-[12.5px] font-semibold transition",
+              "flex-1 rounded-full px-3 py-2 text-[14px] font-semibold transition",
               mode === m.id ? "bg-teal text-white" : "text-ink-500",
             )}
           >
@@ -85,13 +85,13 @@ function DoctorAppointments() {
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="text-[11px] font-semibold uppercase tracking-wide text-ink-500">
+                    <span className="text-[14px] font-semibold uppercase tracking-wide text-ink-500">
                       {fmtDate(a.start)}
                     </span>
                     <StatusPill status={a.status} />
                   </div>
                   <p className="mt-1.5 text-[14px] font-semibold text-ink">{patientName(a.patientId)}</p>
-                  <p className="flex items-center gap-1.5 text-[12px] text-ink-500">
+                  <p className="flex items-center gap-1.5 text-[14px] text-ink-500">
                     <Clock className="h-3.5 w-3.5" /> {fmtTime(a.start)} · {a.reason || "Consultation"}
                   </p>
                 </div>
@@ -100,7 +100,7 @@ function DoctorAppointments() {
                     <Link
                       to="/d/patient/$id"
                       params={{ id: a.patientId }}
-                      className="rounded-lg border border-border px-3 py-1.5 text-[11.5px] font-semibold text-ink-700"
+                      className="rounded-lg border border-border px-3 py-1.5 text-[14px] font-semibold text-ink-700"
                     >
                       View record
                     </Link>
@@ -109,7 +109,7 @@ function DoctorAppointments() {
                       to="/d/consult/$patientId"
                       params={{ patientId: a.patientId }}
                       search={{ appointmentId: a.id }}
-                      className="rounded-lg bg-teal px-3 py-1.5 text-[11.5px] font-semibold text-white"
+                      className="rounded-lg bg-teal px-3 py-1.5 text-[14px] font-semibold text-white"
                     >
                       Start consultation
                     </Link>

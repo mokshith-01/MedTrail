@@ -1,11 +1,31 @@
 import { useEffect, useRef, useState } from "react";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { Camera, FileUp, Sparkles, Trash2, Upload } from "lucide-react";
+import {
+  AlertTriangle,
+  Camera,
+  Check,
+  Cpu,
+  FileText,
+  FileUp,
+  Pill as PillIcon,
+  Plus,
+  Trash2,
+  Upload,
+} from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import { toast } from "sonner";
 import { usePatient } from "@/lib/patientContext";
-import { createLabReport, getHospitals } from "@/lib/api";
-import { Loader, PageHeader, Pill, SectionCard } from "@/components/common/Primitives";
+import { addMedication, createHospital, createLabReport, getHospitals } from "@/lib/api";
+import { useT } from "@/lib/i18n";
+import {
+  analyzeRecordFile,
+  computeFlag,
+  isOcrEngineLoaded,
+  validateRecordFile,
+} from "@/lib/recordParser";
+import HospitalMultiSelect from "@/components/common/HospitalMultiSelect";
+import { HospitalFormModal } from "@/components/common/EditHistoryControls";
+import { FlagBadge, PageHeader, Pill, SectionCard } from "@/components/common/Primitives";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/p/records/add")({
@@ -13,454 +33,696 @@ export const Route = createFileRoute("/p/records/add")({
   component: AddRecordPage,
 });
 
-const TEMPLATES = {
-  hba1c: {
-    label: "HbA1c",
-    category: "blood",
-    title: "HbA1c",
-    tests: [{ name: "HbA1c", value: "8.6", unit: "%", refLow: 4, refHigh: 5.6, flag: "high" }],
-  },
-  cbc: {
-    label: "Complete blood count",
-    category: "blood",
-    title: "Complete Blood Count",
-    tests: [
-      { name: "Haemoglobin", value: "13.1", unit: "g/dL", refLow: 13, refHigh: 17, flag: "normal" },
-      { name: "WBC", value: "8100", unit: "/µL", refLow: 4000, refHigh: 11000, flag: "normal" },
-      { name: "Platelets", value: "225000", unit: "/µL", refLow: 150000, refHigh: 410000, flag: "normal" },
-    ],
-  },
-  lipid: {
-    label: "Lipid profile",
-    category: "blood",
-    title: "Lipid Profile",
-    tests: [
-      { name: "Total cholesterol", value: "192", unit: "mg/dL", refLow: 125, refHigh: 200, flag: "normal" },
-      { name: "LDL cholesterol", value: "118", unit: "mg/dL", refLow: 50, refHigh: 100, flag: "high" },
-      { name: "HDL cholesterol", value: "41", unit: "mg/dL", refLow: 40, refHigh: 60, flag: "normal" },
-      { name: "Triglycerides", value: "164", unit: "mg/dL", refLow: 50, refHigh: 150, flag: "high" },
-    ],
-  },
-  kidney: {
-    label: "Kidney function",
-    category: "blood",
-    title: "Renal Function Test",
-    tests: [
-      { name: "Creatinine", value: "1.2", unit: "mg/dL", refLow: 0.7, refHigh: 1.2, flag: "normal" },
-      { name: "Urea", value: "34", unit: "mg/dL", refLow: 15, refHigh: 40, flag: "normal" },
-    ],
-  },
-  thyroid: {
-    label: "Thyroid profile",
-    category: "blood",
-    title: "Thyroid Profile",
-    tests: [
-      { name: "TSH", value: "4.8", unit: "mIU/L", refLow: 0.4, refHigh: 4.5, flag: "high" },
-      { name: "Free T4", value: "1.1", unit: "ng/dL", refLow: 0.8, refHigh: 1.8, flag: "normal" },
-    ],
-  },
-  xray: {
-    label: "X-ray",
-    category: "imaging",
-    title: "Chest X-ray",
-    findingsText: "Lung fields clear. No focal consolidation or effusion. Cardiac silhouette normal.",
-    tests: [],
-  },
-  ecg: {
-    label: "ECG",
-    category: "cardiac",
-    title: "ECG",
-    findingsText: "Normal sinus rhythm at 74/min. No ST-T changes.",
-    tests: [],
-  },
-  prescription: {
-    label: "Prescription photo",
-    category: "other",
-    title: "Prescription (photo)",
-    findingsText: "Handwritten prescription photographed by the patient.",
-    tests: [],
-  },
-};
-
-function detectTemplate(filename = "") {
-  const f = filename.toLowerCase();
-  if (f.includes("hba1c") || f.includes("a1c")) return "hba1c";
-  if (f.includes("lipid")) return "lipid";
-  if (f.includes("kidney") || f.includes("renal")) return "kidney";
-  if (f.includes("thyroid") || f.includes("tsh")) return "thyroid";
-  if (f.includes("xray") || f.includes("x-ray") || f.includes("chest")) return "xray";
-  if (f.includes("ecg") || f.includes("ekg")) return "ecg";
-  if (f.includes("rx") || f.includes("prescription")) return "prescription";
-  return "cbc";
-}
-
-function flagFor(value, low, high) {
-  const num = Number(value);
-  if (Number.isNaN(num)) return "normal";
-  if (high !== "" && num > Number(high) * 1.6) return "critical";
-  if (high !== "" && num > Number(high)) return "high";
-  if (low !== "" && num < Number(low)) return "low";
-  return "normal";
-}
-
 function AddRecordPage() {
   const { patient, actor } = usePatient();
   const navigate = useNavigate();
+  const t = useT();
   const fileInput = useRef(null);
-  const [step, setStep] = useState("file");
-  const [fileName, setFileName] = useState("");
-  const [fileKey, setFileKey] = useState("");
-  const [uploading, setUploading] = useState(false);
-  const [template, setTemplate] = useState("cbc");
-  const [title, setTitle] = useState("");
-  const [category, setCategory] = useState("blood");
-  const [date, setDate] = useState(new Date().toISOString().slice(0, 10));
-  const [hospitalId, setHospitalId] = useState("");
-  const [findings, setFindings] = useState("");
-  const [rows, setRows] = useState([]);
+  const cameraInput = useRef(null);
+
+  const [step, setStep] = useState("upload");
+  const [dragOver, setDragOver] = useState(false);
   const [hospitals, setHospitals] = useState([]);
+  const [addHospitalOpen, setAddHospitalOpen] = useState(false);
+  const [uploadErrors, setUploadErrors] = useState([]);
+  const [progress, setProgress] = useState(0);
+  const [statusMsg, setStatusMsg] = useState("");
+  const [drafts, setDrafts] = useState([]);
+  const [activeIdx, setActiveIdx] = useState(0);
   const [saving, setSaving] = useState(false);
+  const [addedMeds, setAddedMeds] = useState({});
 
   useEffect(() => {
     getHospitals().then(setHospitals).catch(() => {});
   }, []);
 
-  const pickFile = async (file) => {
-    if (!file) return;
-    if (file.size > 5 * 1024 * 1024) {
-      toast.error("Please choose a file under 5 MB");
-      return;
+  const makeBlankDraft = (file = null, previewDataUrl = "", rawText = "", nothingFound = false) => ({
+    id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+    fileName: file?.name || "",
+    fileType: file?.type || "",
+    isPdf: file?.type === "application/pdf" || /\.pdf$/i.test(file?.name || ""),
+    fileKey: "",
+    previewDataUrl,
+    rawText,
+    detectedHospital: "",
+    detectedPatientName: "",
+    title: file ? file.name.replace(/\.[^.]+$/, "").replace(/[_-]+/g, " ") : "",
+    category: "blood",
+    date: new Date().toISOString().slice(0, 10),
+    hospitalId: "",
+    findingsText: "",
+    rows: [{ name: "", value: "", unit: "", refLow: "", refHigh: "", flag: "normal", lowConfidence: false }],
+    medications: [],
+    nothingFound,
+    confidence: 100,
+  });
+
+  const handleFiles = async (fileList) => {
+    const incoming = Array.from(fileList || []);
+    if (!incoming.length) return;
+
+    const valid = [];
+    const errs = [];
+    for (const file of incoming) {
+      const check = validateRecordFile(file);
+      if (!check.ok) {
+        errs.push(
+          `${file.name}: ${check.reason === "size" ? t("upload_err_size") : t("upload_err_type")}`,
+        );
+      } else {
+        valid.push(file);
+      }
     }
-    setFileName(file.name);
-    setUploading(true);
+    setUploadErrors(errs);
+    if (!valid.length) return;
+
+    setStep("processing");
+    setProgress(5);
+    setStatusMsg(isOcrEngineLoaded() ? t("upload_processing_file") : t("upload_first_time_setup"));
+
+    const results = [];
+    for (let i = 0; i < valid.length; i += 1) {
+      const file = valid[i];
+      const basePct = Math.round((i / valid.length) * 100);
+      const span = 100 / valid.length;
+
+      let fileKey = "";
+      try {
+        const res = await base44.integrations.Core.UploadPrivateFile({ file });
+        fileKey = res?.file_uri || "";
+      } catch {
+        // Keep local preview available even if remote upload service is unreachable.
+        fileKey = "";
+      }
+
+      try {
+        const parsed = await analyzeRecordFile(file, (info) => {
+          const pct = Math.min(99, Math.round(basePct + ((info.progress || 0) / 100) * span));
+          setProgress(pct);
+          if (info.stage === "engine-setup") {
+            setStatusMsg(t("upload_first_time_setup"));
+          } else if (info.stage === "pdf") {
+            setStatusMsg(t("upload_rendering_pdf"));
+          } else if (info.stage === "ocr") {
+            setStatusMsg(
+              info.total > 1
+                ? t("upload_ocr_page", { page: info.page || 1, total: info.total })
+                : t("upload_processing_file"),
+            );
+          } else {
+            setStatusMsg(t("upload_processing_file"));
+          }
+        });
+
+        // Match detected hospital name against known hospitals list.
+        let matchedHospitalId = "";
+        if (parsed.detectedHospital) {
+          const hit = hospitals.find((h) =>
+            h.name.toLowerCase().includes(parsed.detectedHospital.toLowerCase().slice(0, 12)),
+          );
+          if (hit) matchedHospitalId = hit.id;
+        }
+
+        results.push({
+          id: `${Date.now()}-${i}`,
+          fileName: parsed.fileName,
+          fileType: parsed.fileType,
+          isPdf: parsed.isPdf,
+          fileKey,
+          previewDataUrl: parsed.previewDataUrl,
+          rawText: parsed.rawText,
+          detectedHospital: parsed.detectedHospital,
+          detectedPatientName: parsed.detectedPatientName,
+          title: parsed.title,
+          category: parsed.category,
+          date: parsed.date,
+          hospitalId: matchedHospitalId,
+          findingsText: parsed.findingsText,
+          rows: parsed.tests.length
+            ? parsed.tests
+            : [{ name: "", value: "", unit: "", refLow: "", refHigh: "", flag: "normal", lowConfidence: false }],
+          medications: parsed.medications || [],
+          nothingFound: parsed.nothingFound,
+          confidence: parsed.confidence,
+        });
+      } catch {
+        errs.push(`${file.name}: ${t("upload_err_read")}`);
+        let preview = "";
+        try {
+          preview = await new Promise((resolve) => {
+            const r = new FileReader();
+            r.onload = () => resolve(String(r.result || ""));
+            r.onerror = () => resolve("");
+            r.readAsDataURL(file);
+          });
+        } catch {
+          preview = "";
+        }
+        const fallback = makeBlankDraft(file, preview, "", true);
+        fallback.fileKey = fileKey;
+        results.push(fallback);
+      }
+    }
+
+    setUploadErrors(errs);
+    setProgress(100);
+    setDrafts((prev) => [...prev, ...results]);
+    setActiveIdx(drafts.length);
+    setStep("review");
+  };
+
+  const active = drafts[activeIdx] || null;
+
+  const updateActive = (patch) => {
+    setDrafts((prev) => prev.map((d, i) => (i === activeIdx ? { ...d, ...patch } : d)));
+  };
+
+  const updateRow = (rowIdx, patch) => {
+    if (!active) return;
+    const nextRows = active.rows.map((r, i) => {
+      if (i !== rowIdx) return r;
+      const updated = { ...r, ...patch, lowConfidence: false };
+      updated.flag = computeFlag(updated.value, updated.refLow, updated.refHigh);
+      return updated;
+    });
+    updateActive({ rows: nextRows });
+  };
+
+  const addDetectedMedication = async (med, key) => {
+    if (!patient?.id) return;
     try {
-      const { file_uri } = await base44.integrations.Core.UploadPrivateFile({ file });
-      setFileKey(file_uri);
+      await addMedication({
+        patientId: patient.id,
+        name: med.name,
+        dose: med.dose || "As directed",
+        timesPerDay: med.timesPerDay || 1,
+        times: med.timesPerDay === 2 ? ["08:00", "20:00"] : med.timesPerDay === 3 ? ["08:00", "14:00", "20:00"] : ["09:00"],
+        instructions: med.instructions || "",
+        hospitalName: hospitals.find((h) => h.id === active?.hospitalId)?.name || active?.detectedHospital || "",
+        status: "active",
+      });
+      setAddedMeds((prev) => ({ ...prev, [key]: true }));
+      toast.success(t("upload_med_added"));
     } catch {
-      toast.error("Upload failed. You can still type the values by hand.");
-    } finally {
-      setUploading(false);
+      toast.error(t("common_error_generic"));
     }
-    setTemplate(detectTemplate(file.name));
-    setStep("extract");
   };
 
-  const runExtraction = () => {
-    const tpl = TEMPLATES[template];
-    setStep("reading");
-    window.setTimeout(() => {
-      setTitle(tpl.title);
-      setCategory(tpl.category);
-      setFindings(tpl.findingsText || "");
-      setRows((tpl.tests || []).map((t) => ({ ...t })));
-      setStep("review");
-    }, 1500);
+  const handleAddHospital = async (payload) => {
+    const created = await createHospital(payload);
+    setHospitals((prev) => [...prev, created]);
+    if (active) updateActive({ hospitalId: created.id });
+    toast.success(t("hospital_added"));
   };
 
-  const updateRow = (index, patch) => {
-    setRows((prev) =>
-      prev.map((r, i) => {
-        if (i !== index) return r;
-        const next = { ...r, ...patch };
-        next.flag = flagFor(next.value, next.refLow, next.refHigh);
-        return next;
-      }),
-    );
-  };
-
-  const save = async () => {
-    if (!title.trim()) {
-      toast.error("Give the report a title");
+  const saveAll = async () => {
+    if (!patient?.id || !drafts.length) return;
+    const missingTitle = drafts.find((d) => !d.title.trim());
+    if (missingTitle) {
+      toast.error(t("upload_report_title"));
       return;
     }
     setSaving(true);
     try {
-      await createLabReport({
-        patientId: patient.id,
-        hospitalId: hospitalId || null,
-        date: new Date(`${date}T09:00:00`).toISOString(),
-        category,
-        title,
-        tests: rows.filter((r) => r.name.trim()),
-        findingsText: findings,
-        fileKey,
-        source: "patient-uploaded",
-        verified: false,
-      });
-      toast.success("Added to your timeline");
+      for (const d of drafts) {
+        await createLabReport({
+          patientId: patient.id,
+          hospitalId: d.hospitalId || null,
+          date: new Date(`${d.date}T09:00:00`).toISOString(),
+          category: d.category,
+          title: d.title.trim(),
+          tests: d.rows
+            .filter((r) => r.name.trim())
+            .map(({ lowConfidence, ...rest }) => rest),
+          findingsText: d.findingsText,
+          fileKey: d.fileKey || (d.previewDataUrl && d.previewDataUrl.length < 350000 ? d.previewDataUrl : ""),
+          source: "patient-uploaded",
+          verified: false,
+        });
+      }
+      toast.success(t("common_saved"));
       navigate({ to: "/p/records" });
     } catch {
-      toast.error("Could not save the report");
+      toast.error(t("common_error_generic"));
     } finally {
       setSaving(false);
     }
   };
 
+  const nameMismatch = (() => {
+    if (!active?.detectedPatientName || !patient?.name) return false;
+    const found = active.detectedPatientName.toLowerCase().replace(/[^a-z\s]/g, "").trim();
+    const expected = patient.name.toLowerCase().replace(/[^a-z\s]/g, "").trim();
+    if (!found || !expected) return false;
+    const foundTokens = found.split(/\s+/);
+    const expectedTokens = expected.split(/\s+/);
+    return !foundTokens.some((tok) => tok.length > 2 && expectedTokens.includes(tok));
+  })();
+
   return (
     <div>
       <PageHeader
-        title="Add a record"
-        subtitle="Upload a photo or PDF. Meditrail reads it into structured values you can confirm."
-        actions={<Pill tone="orange">Simulated extraction (demo)</Pill>}
+        title={t("upload_title")}
+        subtitle={t("upload_subtitle")}
+        actions={
+          <Pill tone="teal">
+            <Cpu className="h-4 w-4" /> {t("upload_on_device")}
+          </Pill>
+        }
       />
 
-      {step === "file" && (
-        <div className="grid gap-4 lg:grid-cols-[1.2fr_1fr]">
+      {uploadErrors.length > 0 && (
+        <div
+          role="alert"
+          className="mb-5 rounded-2xl border border-critical/30 bg-[#FBE7E5] p-4 text-[14px] text-critical"
+        >
+          <ul className="space-y-1">
+            {uploadErrors.map((err, i) => (
+              <li key={i} className="flex items-start gap-2 font-medium">
+                <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
+                <span>{err}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
+      {step === "upload" && (
+        <div className="grid gap-5 lg:grid-cols-[1.35fr_1fr]">
           <div
-            onDragOver={(e) => e.preventDefault()}
+            onDragOver={(e) => {
+              e.preventDefault();
+              setDragOver(true);
+            }}
+            onDragLeave={() => setDragOver(false)}
             onDrop={(e) => {
               e.preventDefault();
-              pickFile(e.dataTransfer.files?.[0]);
+              setDragOver(false);
+              handleFiles(e.dataTransfer.files);
             }}
-            className="surface flex flex-col items-center justify-center border-dashed px-6 py-14 text-center"
+            className={cn(
+              "surface flex min-h-[300px] flex-col items-center justify-center border-2 border-dashed px-6 py-14 text-center transition",
+              dragOver ? "border-teal bg-teal-50/70" : "border-border",
+            )}
           >
-            <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-teal-50 text-teal">
-              <FileUp className="h-6 w-6" />
+            <span className="flex h-16 w-16 items-center justify-center rounded-2xl bg-teal-50 text-teal">
+              <FileUp className="h-8 w-8" />
             </span>
-            <p className="mt-4 text-[15px] font-semibold text-ink">Drop a report here</p>
-            <p className="mt-1 text-[12.5px] text-ink-500">PDF, JPG or PNG · up to 5 MB</p>
-            <div className="mt-5 flex flex-wrap justify-center gap-2">
+            <p className="mt-4 text-[18px] font-semibold text-ink">{t("upload_drop_title")}</p>
+            <p className="mt-1.5 max-w-[44ch] text-[14px] text-ink-500">{t("upload_drop_hint")}</p>
+
+            <div className="mt-6 flex flex-wrap justify-center gap-3">
               <button
+                type="button"
                 onClick={() => fileInput.current?.click()}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-teal px-4 py-2.5 text-[13px] font-semibold text-white"
+                className="inline-flex min-h-[48px] items-center gap-2 rounded-xl bg-teal px-5 py-3 text-[15px] font-semibold text-white transition hover:bg-teal-900"
               >
-                <Upload className="h-4 w-4" /> Choose a file
+                <Upload className="h-5 w-5" /> {t("upload_choose_files")}
               </button>
               <button
-                onClick={() => fileInput.current?.click()}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-card px-4 py-2.5 text-[13px] font-semibold text-ink-700"
+                type="button"
+                onClick={() => cameraInput.current?.click()}
+                className="inline-flex min-h-[48px] items-center gap-2 rounded-xl border border-border bg-card px-5 py-3 text-[15px] font-semibold text-ink-700 hover:border-teal/50"
               >
-                <Camera className="h-4 w-4" /> Use camera
+                <Camera className="h-5 w-5" /> {t("upload_take_photo")}
               </button>
             </div>
+
             <input
               ref={fileInput}
               type="file"
-              accept="application/pdf,image/png,image/jpeg"
+              multiple
+              accept="image/jpeg,image/png,image/webp,application/pdf,.jpg,.jpeg,.png,.webp,.pdf"
               className="hidden"
-              onChange={(e) => pickFile(e.target.files?.[0])}
+              onChange={(e) => {
+                handleFiles(e.target.files);
+                e.target.value = "";
+              }}
             />
-            {uploading && <Loader label="Uploading securely…" />}
-            <p className="mt-6 max-w-[42ch] text-[11px] leading-relaxed text-ink-500">
-              Files are stored privately (only you and doctors you consent to can open them).
+            <input
+              ref={cameraInput}
+              type="file"
+              accept="image/*"
+              capture="environment"
+              className="hidden"
+              onChange={(e) => {
+                handleFiles(e.target.files);
+                e.target.value = "";
+              }}
+            />
+
+            <p className="mt-6 max-w-[46ch] text-[14px] leading-relaxed text-ink-500">
+              {t("upload_privacy_note")}
             </p>
           </div>
 
-          <SectionCard title="Or type it in" subtitle="No file? Enter the values yourself.">
-            <p className="text-[12.5px] leading-relaxed text-ink-500">
-              You can skip the upload and fill a blank structured form instead. It is saved as a
-              patient-entered record and marked unverified.
-            </p>
+          <SectionCard title={t("upload_manual_title")} subtitle={t("upload_manual_subtitle")}>
+            <p className="text-[15px] leading-relaxed text-ink-500">{t("upload_manual_body")}</p>
             <button
+              type="button"
               onClick={() => {
-                setTemplate("hba1c");
-                setTitle("");
-                setFindings("");
-                setRows([{ name: "", value: "", unit: "", refLow: "", refHigh: "", flag: "normal" }]);
+                setDrafts([makeBlankDraft()]);
+                setActiveIdx(0);
                 setStep("review");
               }}
-              className="mt-4 w-full rounded-xl border border-teal/30 px-4 py-2.5 text-[13px] font-semibold text-teal"
+              className="mt-5 w-full rounded-xl border border-teal/40 px-4 py-3 text-[15px] font-semibold text-teal transition hover:bg-teal-50"
             >
-              Enter values manually
+              {t("upload_manual_btn")}
             </button>
           </SectionCard>
         </div>
       )}
 
-      {step === "extract" && (
-        <SectionCard title="What kind of report is this?" subtitle={fileName}>
-          <select
-            value={template}
-            onChange={(e) => setTemplate(e.target.value)}
-            className="w-full rounded-xl border border-border bg-background px-3 py-2.5 text-[13px] outline-none focus:border-teal"
-          >
-            {Object.entries(TEMPLATES).map(([key, tpl]) => (
-              <option key={key} value={key}>
-                {tpl.label}
-              </option>
-            ))}
-          </select>
-          <button
-            onClick={runExtraction}
-            className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-teal px-4 py-2.5 text-[13px] font-semibold text-white"
-          >
-            <Sparkles className="h-4 w-4" /> Read this report
-          </button>
-          <p className="mt-3 text-[11px] text-ink-500">
-            Extraction is simulated in this prototype. A real version would use OCR and a clinical
-            language model, with the same confirm step.
-          </p>
-        </SectionCard>
-      )}
-
-      {step === "reading" && (
-        <div className="surface flex flex-col items-center justify-center px-6 py-20 text-center">
-          <span className="h-10 w-10 animate-spin rounded-full border-2 border-teal/20 border-t-teal" />
-          <p className="mt-5 text-[15px] font-semibold text-ink">Reading your report…</p>
-          <p className="mt-1 text-[12px] text-ink-500">Finding test names, values and units</p>
-        </div>
-      )}
-
-      {step === "review" && (
-        <div className="space-y-4">
-          <SectionCard title="Check the details" subtitle="Nothing is saved until you confirm.">
-            <div className="grid gap-3 sm:grid-cols-2">
-              <Field label="Report title">
-                <input
-                  value={title}
-                  onChange={(e) => setTitle(e.target.value)}
-                  className="w-full rounded-xl border border-border bg-background px-3 py-2.5 text-[13px] outline-none focus:border-teal"
-                />
-              </Field>
-              <Field label="Date">
-                <input
-                  type="date"
-                  value={date}
-                  onChange={(e) => setDate(e.target.value)}
-                  className="w-full rounded-xl border border-border bg-background px-3 py-2.5 text-[13px] outline-none focus:border-teal"
-                />
-              </Field>
-              <Field label="Hospital">
-                <select
-                  value={hospitalId}
-                  onChange={(e) => setHospitalId(e.target.value)}
-                  className="w-full rounded-xl border border-border bg-background px-3 py-2.5 text-[13px] outline-none focus:border-teal"
-                >
-                  <option value="">Not a hospital report</option>
-                  {hospitals.map((h) => (
-                    <option key={h.id} value={h.id}>
-                      {h.name}
-                    </option>
-                  ))}
-                </select>
-              </Field>
-              <Field label="Category">
-                <select
-                  value={category}
-                  onChange={(e) => setCategory(e.target.value)}
-                  className="w-full rounded-xl border border-border bg-background px-3 py-2.5 text-[13px] outline-none focus:border-teal"
-                >
-                  {["blood", "urine", "imaging", "cardiac", "other"].map((c) => (
-                    <option key={c} value={c}>
-                      {c}
-                    </option>
-                  ))}
-                </select>
-              </Field>
-            </div>
-          </SectionCard>
-
-          <SectionCard
-            title="Structured values"
-            subtitle="Edit anything that looks wrong"
-            action={
-              <button
-                onClick={() =>
-                  setRows((r) => [
-                    ...r,
-                    { name: "", value: "", unit: "", refLow: "", refHigh: "", flag: "normal" },
-                  ])
-                }
-                className="text-[12px] font-semibold text-teal"
-              >
-                + Add row
-              </button>
-            }
-          >
-            <div className="space-y-2">
-              {rows.map((row, i) => (
-                <div key={i} className="grid grid-cols-2 gap-2 rounded-xl border border-border p-2.5 sm:grid-cols-6">
-                  <input
-                    value={row.name}
-                    onChange={(e) => updateRow(i, { name: e.target.value })}
-                    placeholder="Test"
-                    className="col-span-2 rounded-lg border border-border bg-background px-2 py-1.5 text-[12px] outline-none focus:border-teal sm:col-span-2"
-                  />
-                  <input
-                    value={row.value}
-                    onChange={(e) => updateRow(i, { value: e.target.value })}
-                    placeholder="Value"
-                    className="rounded-lg border border-border bg-background px-2 py-1.5 text-[12px] num outline-none focus:border-teal"
-                  />
-                  <input
-                    value={row.unit}
-                    onChange={(e) => updateRow(i, { unit: e.target.value })}
-                    placeholder="Unit"
-                    className="rounded-lg border border-border bg-background px-2 py-1.5 text-[12px] outline-none focus:border-teal"
-                  />
-                  <input
-                    value={row.refLow}
-                    onChange={(e) => updateRow(i, { refLow: e.target.value })}
-                    placeholder="Low"
-                    className="rounded-lg border border-border bg-background px-2 py-1.5 text-[12px] num outline-none focus:border-teal"
-                  />
-                  <div className="flex items-center gap-1">
-                    <input
-                      value={row.refHigh}
-                      onChange={(e) => updateRow(i, { refHigh: e.target.value })}
-                      placeholder="High"
-                      className="w-full rounded-lg border border-border bg-background px-2 py-1.5 text-[12px] num outline-none focus:border-teal"
-                    />
-                    <button
-                      onClick={() => setRows((r) => r.filter((_, idx) => idx !== i))}
-                      className="rounded-lg p-1.5 text-ink-500 hover:text-critical"
-                      aria-label="Remove row"
-                    >
-                      <Trash2 className="h-3.5 w-3.5" />
-                    </button>
-                  </div>
-                  <span
-                    className={cn(
-                      "col-span-2 text-[10.5px] font-semibold uppercase tracking-wide sm:col-span-6",
-                      row.flag === "normal" ? "text-teal" : row.flag === "critical" ? "text-critical" : "text-ink-500",
-                    )}
-                  >
-                    Flag: {row.flag}
-                  </span>
-                </div>
-              ))}
-            </div>
-
-            <Field label="Findings / notes" className="mt-3">
-              <textarea
-                value={findings}
-                onChange={(e) => setFindings(e.target.value)}
-                rows={3}
-                className="w-full rounded-xl border border-border bg-background px-3 py-2.5 text-[13px] outline-none focus:border-teal"
-              />
-            </Field>
-          </SectionCard>
-
-          <div className="flex gap-2">
-            <button
-              onClick={save}
-              disabled={saving}
-              className="flex-1 rounded-xl bg-teal px-4 py-3 text-[13px] font-semibold text-white disabled:opacity-60"
-            >
-              {saving ? "Saving…" : "Confirm and save"}
-            </button>
-            <button
-              onClick={() => setStep("file")}
-              className="rounded-xl border border-border px-4 py-3 text-[13px] font-semibold text-ink-700"
-            >
-              Back
-            </button>
+      {step === "processing" && (
+        <div className="surface mx-auto max-w-[560px] px-6 py-16 text-center">
+          <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-teal-50 text-teal">
+            <Cpu className="h-7 w-7 animate-pulse" />
+          </span>
+          <p className="mt-5 text-[18px] font-semibold text-ink">{statusMsg}</p>
+          <p className="mt-1.5 text-[14px] font-medium text-teal">{t("upload_on_device")}</p>
+          <div className="mt-6 h-3 w-full overflow-hidden rounded-full bg-muted">
+            <div
+              className="h-full rounded-full bg-teal transition-all duration-300"
+              style={{ width: `${progress}%` }}
+            />
           </div>
-          <p className="text-center text-[11px] text-ink-500">
-            Saved as <span className="font-semibold">unverified, uploaded by {actor.label}</span>.
-            Doctors can mark it reviewed.
-          </p>
+          <p className="mt-2 text-[14px] font-semibold text-ink-500 num">{progress}%</p>
         </div>
       )}
-    </div>
-  );
-}
 
-function Field({ label, children, className }) {
-  return (
-    <label className={cn("block", className)}>
-      <span className="text-[11px] font-semibold uppercase tracking-[0.1em] text-ink-500">{label}</span>
-      <div className="mt-1.5">{children}</div>
-    </label>
+      {step === "review" && active && (
+        <div className="space-y-4">
+          {drafts.length > 1 && (
+            <div className="flex flex-wrap items-center gap-2">
+              {drafts.map((d, idx) => (
+                <button
+                  key={d.id}
+                  type="button"
+                  onClick={() => setActiveIdx(idx)}
+                  className={cn(
+                    "inline-flex min-h-[48px] items-center gap-2 rounded-xl border px-4 text-[14px] font-semibold transition",
+                    idx === activeIdx
+                      ? "border-teal bg-teal text-white"
+                      : "border-border bg-card text-ink-700 hover:border-teal/40",
+                  )}
+                >
+                  <FileText className="h-4 w-4" />
+                  <span className="max-w-[180px] truncate">{d.fileName || d.title || `Record ${idx + 1}`}</span>
+                </button>
+              ))}
+              <button
+                type="button"
+                onClick={() => fileInput.current?.click()}
+                className="inline-flex min-h-[48px] items-center gap-1.5 rounded-xl border border-dashed border-teal/50 px-4 text-[14px] font-semibold text-teal"
+              >
+                <Plus className="h-4 w-4" /> {t("upload_add_more")}
+              </button>
+              <input
+                ref={fileInput}
+                type="file"
+                multiple
+                accept="image/jpeg,image/png,image/webp,application/pdf,.jpg,.jpeg,.png,.webp,.pdf"
+                className="hidden"
+                onChange={(e) => {
+                  handleFiles(e.target.files);
+                  e.target.value = "";
+                }}
+              />
+            </div>
+          )}
+
+          {active.nothingFound && (
+            <div className="flex items-start gap-3 rounded-2xl border border-orange/40 bg-orange-100 p-4 text-[15px] text-ink">
+              <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-ink" />
+              <p>{t("upload_no_text_found")}</p>
+            </div>
+          )}
+
+          {nameMismatch && (
+            <div className="flex items-start gap-3 rounded-2xl border border-critical/30 bg-[#FBE7E5] p-4 text-[15px] text-critical">
+              <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0" />
+              <p>
+                {t("upload_patient_mismatch", {
+                  found: active.detectedPatientName,
+                  expected: patient.name,
+                })}
+              </p>
+            </div>
+          )}
+
+          <div className="grid gap-5 lg:grid-cols-[1fr_1.35fr]">
+            {/* Side 1: Original file preview */}
+            <SectionCard title={t("upload_original_doc")} subtitle={active.fileName || t("upload_no_file")}>
+              {active.previewDataUrl ? (
+                <div className="overflow-hidden rounded-xl border border-border bg-muted">
+                  <img
+                    src={active.previewDataUrl}
+                    alt={active.fileName || "Uploaded document"}
+                    className="max-h-[560px] w-full object-contain"
+                  />
+                </div>
+              ) : (
+                <div className="flex h-[240px] flex-col items-center justify-center rounded-xl border border-dashed border-border bg-muted/50 text-center text-[14px] text-ink-500">
+                  <FileText className="mb-2 h-8 w-8" />
+                  {t("upload_preview_unavailable")}
+                </div>
+              )}
+
+              {active.rawText && (
+                <details className="mt-4">
+                  <summary className="cursor-pointer text-[14px] font-semibold text-teal">
+                    {t("upload_raw_text")}
+                  </summary>
+                  <pre className="mt-2 max-h-[200px] overflow-auto whitespace-pre-wrap rounded-xl border border-border bg-background p-3 text-[14px] text-ink-700">
+                    {active.rawText}
+                  </pre>
+                </details>
+              )}
+            </SectionCard>
+
+            {/* Side 2: Editable extracted values */}
+            <div className="space-y-4">
+              <SectionCard title={t("upload_review_title")} subtitle={t("upload_review_subtitle")}>
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <label className="block sm:col-span-2">
+                    <span className="text-[14px] font-semibold text-ink-700">{t("upload_report_title")}</span>
+                    <input
+                      value={active.title}
+                      onChange={(e) => updateActive({ title: e.target.value })}
+                      className="mt-1.5 w-full rounded-xl border border-border bg-background px-3.5 text-[15px] outline-none focus:border-teal"
+                    />
+                  </label>
+                  <label className="block">
+                    <span className="text-[14px] font-semibold text-ink-700">{t("common_date")}</span>
+                    <input
+                      type="date"
+                      value={active.date}
+                      onChange={(e) => updateActive({ date: e.target.value })}
+                      className="mt-1.5 w-full rounded-xl border border-border bg-background px-3.5 text-[15px] outline-none focus:border-teal"
+                    />
+                  </label>
+                  <label className="block">
+                    <span className="text-[14px] font-semibold text-ink-700">{t("upload_category")}</span>
+                    <select
+                      value={active.category}
+                      onChange={(e) => updateActive({ category: e.target.value })}
+                      className="mt-1.5 w-full rounded-xl border border-border bg-background px-3.5 text-[15px] outline-none focus:border-teal"
+                    >
+                      <option value="blood">{t("kind_lab")}</option>
+                      <option value="urine">Urine</option>
+                      <option value="imaging">{t("kind_imaging")}</option>
+                      <option value="cardiac">{t("kind_cardiac")}</option>
+                      <option value="other">{t("kind_other")}</option>
+                    </select>
+                  </label>
+                  <div className="sm:col-span-2">
+                    <HospitalMultiSelect
+                      hospitals={hospitals}
+                      single
+                      label={t("upload_hospital_label")}
+                      selectedIds={active.hospitalId ? [active.hospitalId] : []}
+                      onChange={(ids) => updateActive({ hospitalId: ids[0] || "" })}
+                      onAddHospital={() => setAddHospitalOpen(true)}
+                    />
+                    {active.detectedHospital && !active.hospitalId && (
+                      <p className="mt-1.5 text-[14px] text-ink-500">
+                        {t("upload_detected_lab")}: <span className="font-semibold text-ink">{active.detectedHospital}</span>
+                      </p>
+                    )}
+                  </div>
+                </div>
+              </SectionCard>
+
+              {active.medications?.length > 0 && (
+                <SectionCard title={t("upload_detected_meds")}>
+                  <ul className="space-y-2.5">
+                    {active.medications.map((med, mIdx) => {
+                      const key = `${active.id}-${mIdx}`;
+                      const added = !!addedMeds[key];
+                      return (
+                        <li
+                          key={key}
+                          className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-background p-3"
+                        >
+                          <div className="flex items-center gap-2.5">
+                            <PillIcon className="h-5 w-5 text-teal" />
+                            <div>
+                              <p className="text-[15px] font-semibold text-ink">
+                                {med.name} {med.dose}
+                              </p>
+                              <p className="text-[14px] text-ink-500">
+                                {[med.frequency, med.duration].filter(Boolean).join(" · ")}
+                              </p>
+                            </div>
+                          </div>
+                          <button
+                            type="button"
+                            disabled={added}
+                            onClick={() => addDetectedMedication(med, key)}
+                            className="inline-flex min-h-[48px] items-center gap-1.5 rounded-xl bg-teal px-4 text-[14px] font-semibold text-white disabled:bg-[#1F6B45]"
+                          >
+                            {added ? (
+                              <>
+                                <Check className="h-4 w-4" /> {t("upload_med_added")}
+                              </>
+                            ) : (
+                              t("upload_add_to_meds")
+                            )}
+                          </button>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </SectionCard>
+              )}
+
+              <SectionCard
+                title={t("records_table_test")}
+                action={
+                  <button
+                    type="button"
+                    onClick={() =>
+                      updateActive({
+                        rows: [
+                          ...active.rows,
+                          { name: "", value: "", unit: "", refLow: "", refHigh: "", flag: "normal", lowConfidence: false },
+                        ],
+                      })
+                    }
+                    className="inline-flex min-h-[48px] items-center gap-1.5 rounded-xl border border-teal/30 px-3 text-[14px] font-semibold text-teal"
+                  >
+                    <Plus className="h-4 w-4" /> {t("upload_add_row")}
+                  </button>
+                }
+              >
+                <div className="space-y-3">
+                  {active.rows.map((row, rIdx) => (
+                    <div
+                      key={rIdx}
+                      className={cn(
+                        "grid grid-cols-2 gap-2.5 rounded-xl border p-3 sm:grid-cols-6",
+                        row.lowConfidence
+                          ? "border-orange bg-orange-100/50 ring-1 ring-orange/50"
+                          : "border-border bg-background/60",
+                      )}
+                    >
+                      <input
+                        value={row.name}
+                        onChange={(e) => updateRow(rIdx, { name: e.target.value })}
+                        placeholder={t("records_table_test")}
+                        className="col-span-2 rounded-xl border border-border bg-card px-3 text-[15px] outline-none focus:border-teal"
+                      />
+                      <input
+                        value={row.value}
+                        onChange={(e) => updateRow(rIdx, { value: e.target.value })}
+                        placeholder={t("records_table_value")}
+                        className="rounded-xl border border-border bg-card px-3 text-[15px] num outline-none focus:border-teal"
+                      />
+                      <input
+                        value={row.unit}
+                        onChange={(e) => updateRow(rIdx, { unit: e.target.value })}
+                        placeholder="Unit"
+                        className="rounded-xl border border-border bg-card px-3 text-[15px] outline-none focus:border-teal"
+                      />
+                      <input
+                        value={row.refLow}
+                        onChange={(e) => updateRow(rIdx, { refLow: e.target.value })}
+                        placeholder="Low"
+                        className="rounded-xl border border-border bg-card px-3 text-[15px] num outline-none focus:border-teal"
+                      />
+                      <div className="flex items-center gap-1.5">
+                        <input
+                          value={row.refHigh}
+                          onChange={(e) => updateRow(rIdx, { refHigh: e.target.value })}
+                          placeholder="High"
+                          className="w-full rounded-xl border border-border bg-card px-3 text-[15px] num outline-none focus:border-teal"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => updateActive({ rows: active.rows.filter((_, idx) => idx !== rIdx) })}
+                          className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl text-ink-500 hover:bg-[#FBE7E5] hover:text-critical"
+                          aria-label={t("common_delete")}
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </button>
+                      </div>
+                      <div className="col-span-2 flex flex-wrap items-center gap-2 sm:col-span-6">
+                        <FlagBadge flag={row.flag} />
+                        {row.lowConfidence && (
+                          <span className="text-[14px] font-semibold text-ink">
+                            {t("upload_low_confidence")}
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+
+                <label className="mt-4 block">
+                  <span className="text-[14px] font-semibold text-ink-700">{t("upload_findings_label")}</span>
+                  <textarea
+                    value={active.findingsText}
+                    onChange={(e) => updateActive({ findingsText: e.target.value })}
+                    rows={4}
+                    className="mt-1.5 w-full rounded-xl border border-border bg-background px-3.5 py-3 text-[15px] outline-none focus:border-teal"
+                  />
+                </label>
+              </SectionCard>
+
+              <div className="flex flex-wrap gap-3">
+                <button
+                  type="button"
+                  onClick={saveAll}
+                  disabled={saving}
+                  className="flex-1 rounded-xl bg-teal px-5 py-3.5 text-[15px] font-semibold text-white transition hover:bg-teal-900 disabled:opacity-60"
+                >
+                  {saving
+                    ? t("common_saving")
+                    : drafts.length > 1
+                      ? t("upload_save_all", { count: drafts.length })
+                      : t("upload_confirm_save")}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setStep("upload")}
+                  className="rounded-xl border border-border bg-card px-5 py-3.5 text-[15px] font-semibold text-ink-700"
+                >
+                  {t("common_back")}
+                </button>
+              </div>
+              <p className="text-center text-[14px] text-ink-500">
+                {t("upload_saved_note")} ({actor?.label})
+              </p>
+            </div>
+          </div>
+        </div>
+      )}
+
+      <HospitalFormModal
+        open={addHospitalOpen}
+        onClose={() => setAddHospitalOpen(false)}
+        onSave={handleAddHospital}
+      />
+    </div>
   );
 }

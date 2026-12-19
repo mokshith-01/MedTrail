@@ -1,15 +1,20 @@
 import { cn } from "@/lib/utils";
 import { hospitalColor } from "@/lib/brand";
+import { useT } from "@/lib/i18n";
 import { AlertCircle, ArrowDown, ArrowUp, Check, Minus } from "lucide-react";
 
 export function PageHeader({ title, subtitle, actions, children }) {
   return (
     <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
       <div className="min-w-0">
-        <h1 className="text-[22px] font-semibold leading-tight tracking-[-0.01em] text-ink sm:text-[26px]">
+        <h1 className="text-[24px] font-semibold leading-tight tracking-[-0.01em] text-ink sm:text-[28px]">
           {title}
         </h1>
-        {subtitle && <p className="mt-1.5 max-w-[70ch] text-[13px] leading-relaxed text-ink-500">{subtitle}</p>}
+        {subtitle && (
+          <p className="mt-1.5 max-w-[72ch] text-[15px] leading-relaxed text-ink-500">
+            {subtitle}
+          </p>
+        )}
         {children}
       </div>
       {actions && <div className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div>}
@@ -30,7 +35,7 @@ export function Pill({ tone = "neutral", children, className }) {
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold",
+        "inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-[14px] font-semibold",
         TONES[tone] || TONES.neutral,
         className,
       )}
@@ -41,6 +46,7 @@ export function Pill({ tone = "neutral", children, className }) {
 }
 
 export function StatusPill({ status }) {
+  const t = useT();
   const map = {
     active: "success",
     verified: "success",
@@ -61,22 +67,25 @@ export function StatusPill({ status }) {
     stopped: "critical",
     missed: "critical",
   };
-  return <Pill tone={map[status] || "neutral"}>{status}</Pill>;
+  const key = `status_${String(status || "").replace(/-/g, "_")}`;
+  const translated = t(key);
+  return <Pill tone={map[status] || "neutral"}>{translated === key ? status : translated}</Pill>;
 }
 
 export function HospitalChip({ hospitals, hospitalId, className }) {
+  const t = useT();
   const hospital = (hospitals || []).find((h) => h.id === hospitalId);
   const color = hospitalColor(hospitals, hospitalId);
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold",
+        "inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-[14px] font-semibold",
         color.chip,
         className,
       )}
     >
-      <span className={cn("h-1.5 w-1.5 rounded-full", color.dot)} />
-      {hospital?.name || "External / uploaded"}
+      <span className={cn("h-2 w-2 rounded-full", color.dot)} />
+      {hospital?.name || t("hospital_external")}
     </span>
   );
 }
@@ -90,9 +99,9 @@ export function Stat({ label, value, hint, tone = "teal" }) {
   }[tone];
   return (
     <div className="surface p-4">
-      <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-ink-500">{label}</p>
-      <p className={cn("mt-2 text-[26px] font-semibold leading-none num", accent)}>{value}</p>
-      {hint && <p className="mt-1.5 text-[12px] leading-snug text-ink-500">{hint}</p>}
+      <p className="text-[14px] font-semibold uppercase tracking-[0.06em] text-ink-500">{label}</p>
+      <p className={cn("mt-2 text-[28px] font-semibold leading-none num", accent)}>{value}</p>
+      {hint && <p className="mt-1.5 text-[14px] leading-snug text-ink-500">{hint}</p>}
     </div>
   );
 }
@@ -102,21 +111,22 @@ export function EmptyState({ icon: Icon, title, body, action }) {
     <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-border bg-card/60 px-6 py-14 text-center">
       {Icon && (
         <span className="mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-teal-50 text-teal">
-          <Icon className="h-5 w-5" />
+          <Icon className="h-6 w-6" />
         </span>
       )}
-      <p className="text-[15px] font-semibold text-ink">{title}</p>
-      {body && <p className="mt-1.5 max-w-[42ch] text-[13px] leading-relaxed text-ink-500">{body}</p>}
+      <p className="text-[16px] font-semibold text-ink">{title}</p>
+      {body && <p className="mt-1.5 max-w-[46ch] text-[15px] leading-relaxed text-ink-500">{body}</p>}
       {action && <div className="mt-5">{action}</div>}
     </div>
   );
 }
 
-export function Loader({ label = "Loading…" }) {
+export function Loader({ label }) {
+  const t = useT();
   return (
-    <div className="flex items-center gap-3 py-10 text-[13px] text-ink-500" role="status">
-      <span className="h-4 w-4 animate-spin rounded-full border-2 border-teal/20 border-t-teal" />
-      {label}
+    <div className="flex items-center gap-3 py-10 text-[15px] text-ink-500" role="status">
+      <span className="h-5 w-5 animate-spin rounded-full border-2 border-teal/20 border-t-teal" />
+      {label || t("common_loading")}
     </div>
   );
 }
@@ -125,10 +135,10 @@ export function SectionCard({ title, subtitle, action, children, className }) {
   return (
     <section className={cn("surface p-5", className)}>
       {(title || action) && (
-        <div className="mb-4 flex items-start justify-between gap-3">
+        <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
           <div>
-            {title && <h2 className="text-[14px] font-semibold text-ink">{title}</h2>}
-            {subtitle && <p className="mt-0.5 text-[12px] text-ink-500">{subtitle}</p>}
+            {title && <h2 className="text-[17px] font-semibold text-ink">{title}</h2>}
+            {subtitle && <p className="mt-0.5 text-[14px] text-ink-500">{subtitle}</p>}
           </div>
           {action}
         </div>
@@ -139,41 +149,38 @@ export function SectionCard({ title, subtitle, action, children, className }) {
 }
 
 export function FlagBadge({ flag }) {
+  const t = useT();
   if (flag === "normal")
     return (
       <Pill tone="success">
-        <Check className="h-3 w-3" /> normal
+        <Check className="h-4 w-4" /> {t("flag_normal")}
       </Pill>
     );
   if (flag === "low")
     return (
       <Pill tone="aqua">
-        <ArrowDown className="h-3 w-3" /> low
+        <ArrowDown className="h-4 w-4" /> {t("flag_low")}
       </Pill>
     );
   if (flag === "high")
     return (
       <Pill tone="orange">
-        <ArrowUp className="h-3 w-3" /> high
+        <ArrowUp className="h-4 w-4" /> {t("flag_high")}
       </Pill>
     );
   if (flag === "critical")
     return (
       <Pill tone="critical">
-        <AlertCircle className="h-3 w-3" /> critical
+        <AlertCircle className="h-4 w-4" /> {t("flag_critical")}
       </Pill>
     );
   return (
     <Pill tone="neutral">
-      <Minus className="h-3 w-3" /> —
+      <Minus className="h-4 w-4" /> —
     </Pill>
   );
 }
 
 export function Disclaimer() {
-  return (
-    <p className="mt-8 text-center text-[11px] tracking-wide text-ink-500">
-      Prototype with fictional data. Not for clinical use.
-    </p>
-  );
+  return null;
 }

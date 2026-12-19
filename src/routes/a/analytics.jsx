@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import {
   Bar,
@@ -15,9 +15,14 @@ import {
   YAxis,
 } from "recharts";
 import { Download, Info } from "lucide-react";
+import { toast } from "sonner";
 import { useAdmin } from "@/lib/adminContext";
+import { createHospital, getHospitals } from "@/lib/api";
 import { AGE_GROUPS, DEPARTMENTS, buildAnalyticsDataset, countBy, suppress } from "@/lib/analytics";
 import { downloadFile, toCsv } from "@/lib/format";
+import { useT } from "@/lib/i18n";
+import HospitalMultiSelect from "@/components/common/HospitalMultiSelect";
+import { HospitalFormModal } from "@/components/common/EditHistoryControls";
 import { PageHeader, SectionCard, Stat } from "@/components/common/Primitives";
 import { cn } from "@/lib/utils";
 
@@ -30,28 +35,44 @@ const COLORS = ["#10534F", "#F9A51A", "#43C5C2", "#2B2F2F", "#C2362B"];
 
 function AnalyticsPage() {
   const { hospital } = useAdmin();
+  const t = useT();
+  const [hospitals, setHospitals] = useState([]);
+  const [selectedHospitals, setSelectedHospitals] = useState([]);
+  const [addHospitalOpen, setAddHospitalOpen] = useState(false);
   const [months, setMonths] = useState(18);
   const [department, setDepartment] = useState("all");
   const [ageGroup, setAgeGroup] = useState("all");
   const [scope, setScope] = useState("hospital");
 
+  useEffect(() => {
+    getHospitals().then(setHospitals).catch(() => {});
+  }, []);
+
   const dataset = useMemo(() => buildAnalyticsDataset(), []);
 
   const records = useMemo(() => {
+    const allowedIndices = selectedHospitals.length
+      ? selectedHospitals.map((id) => {
+          const idx = hospitals.findIndex((h) => h.id === id);
+          return idx >= 0 ? idx % 3 : 0;
+        })
+      : null;
     const hospitalIndex = Math.max(
       0,
-      ["Golconda General Hospital", "Lakeside Multispeciality Hospital", "Sunrise Children's Clinic"].indexOf(
-        hospital?.name || "",
-      ),
+      hospitals.findIndex((h) => h.id === hospital?.id) % 3,
     );
     return dataset.filter((r) => {
-      if (scope === "hospital" && r.hospitalIndex !== hospitalIndex) return false;
+      if (allowedIndices) {
+        if (!allowedIndices.includes(r.hospitalIndex)) return false;
+      } else if (scope === "hospital" && r.hospitalIndex !== hospitalIndex) {
+        return false;
+      }
       if (r.monthsAgo > months) return false;
       if (department !== "all" && r.department !== department) return false;
       if (ageGroup !== "all" && r.ageGroup !== ageGroup) return false;
       return true;
     });
-  }, [dataset, hospital?.name, scope, months, department, ageGroup]);
+  }, [dataset, hospital?.id, hospitals, selectedHospitals, scope, months, department, ageGroup]);
 
   const topDiagnoses = useMemo(
     () =>
@@ -119,14 +140,22 @@ function AnalyticsPage() {
         actions={
           <button
             onClick={exportCsv}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-teal px-3.5 py-2.5 text-[12.5px] font-semibold text-white"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-teal px-3.5 py-2.5 text-[14px] font-semibold text-white"
           >
             <Download className="h-3.5 w-3.5" /> Export CSV
           </button>
         }
       />
 
-      <div className="mb-4 flex flex-wrap gap-2">
+      <div className="mb-4 space-y-3">
+        <HospitalMultiSelect
+          hospitals={hospitals}
+          label={t("admin_filter_hospitals")}
+          selectedIds={selectedHospitals}
+          onChange={setSelectedHospitals}
+          onAddHospital={() => setAddHospitalOpen(true)}
+        />
+        <div className="flex flex-wrap gap-2">
         <div className="flex gap-1 rounded-full border border-border bg-card p-1">
           {[
             { id: "hospital", label: "This hospital" },
@@ -136,7 +165,7 @@ function AnalyticsPage() {
               key={s.id}
               onClick={() => setScope(s.id)}
               className={cn(
-                "rounded-full px-3 py-1.5 text-[11.5px] font-semibold",
+                "rounded-full px-3 py-1.5 text-[14px] font-semibold",
                 scope === s.id ? "bg-teal text-white" : "text-ink-500",
               )}
             >
@@ -147,7 +176,7 @@ function AnalyticsPage() {
         <select
           value={months}
           onChange={(e) => setMonths(Number(e.target.value))}
-          className="rounded-full border border-border bg-card px-3 py-1.5 text-[11.5px] font-medium text-ink-700 outline-none"
+          className="rounded-full border border-border bg-card px-3 py-1.5 text-[14px] font-medium text-ink-700 outline-none"
         >
           {[6, 12, 18].map((m) => (
             <option key={m} value={m}>
@@ -158,7 +187,7 @@ function AnalyticsPage() {
         <select
           value={department}
           onChange={(e) => setDepartment(e.target.value)}
-          className="rounded-full border border-border bg-card px-3 py-1.5 text-[11.5px] font-medium text-ink-700 outline-none"
+          className="rounded-full border border-border bg-card px-3 py-1.5 text-[14px] font-medium text-ink-700 outline-none"
         >
           <option value="all">All departments</option>
           {DEPARTMENTS.map((d) => (
@@ -170,7 +199,7 @@ function AnalyticsPage() {
         <select
           value={ageGroup}
           onChange={(e) => setAgeGroup(e.target.value)}
-          className="rounded-full border border-border bg-card px-3 py-1.5 text-[11.5px] font-medium text-ink-700 outline-none"
+          className="rounded-full border border-border bg-card px-3 py-1.5 text-[14px] font-medium text-ink-700 outline-none"
         >
           <option value="all">All ages</option>
           {AGE_GROUPS.map((g) => (
@@ -179,11 +208,12 @@ function AnalyticsPage() {
             </option>
           ))}
         </select>
+        </div>
       </div>
 
       <div className="mb-4 flex items-start gap-2 rounded-xl bg-teal-50 px-3.5 py-2.5">
         <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-teal" />
-        <p className="text-[11.5px] leading-relaxed text-teal-900/80">
+        <p className="text-[14px] leading-relaxed text-teal-900/80">
           Aggregated and anonymised. No patient identifiers. Cells with fewer than 5 records show
           &lt;5 to prevent re-identification.
         </p>
@@ -215,17 +245,17 @@ function AnalyticsPage() {
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={topDiagnoses} layout="vertical" margin={{ top: 4, right: 16, left: 40, bottom: 0 }}>
                 <CartesianGrid stroke="#D8E3E2" strokeDasharray="3 3" horizontal={false} />
-                <XAxis type="number" tick={{ fontSize: 10, fill: "#5B6464" }} tickLine={false} axisLine={false} />
+                <XAxis type="number" tick={{ fontSize: 14, fill: "#5B6464" }} tickLine={false} axisLine={false} />
                 <YAxis
                   type="category"
                   dataKey="name"
                   width={140}
-                  tick={{ fontSize: 9.5, fill: "#5B6464" }}
+                  tick={{ fontSize: 14.5, fill: "#5B6464" }}
                   tickLine={false}
                   axisLine={false}
                 />
                 <Tooltip
-                  contentStyle={{ borderRadius: 12, border: "1px solid #D8E3E2", fontSize: 12 }}
+                  contentStyle={{ borderRadius: 12, border: "1px solid #D8E3E2", fontSize: 14 }}
                   formatter={(v) => [suppress(v), "records"]}
                 />
                 <Bar dataKey="value" fill="#10534F" radius={[0, 6, 6, 0]} />
@@ -239,10 +269,10 @@ function AnalyticsPage() {
             <ResponsiveContainer width="100%" height="100%">
               <LineChart data={monthly} margin={{ top: 8, right: 10, left: -22, bottom: 0 }}>
                 <CartesianGrid stroke="#D8E3E2" strokeDasharray="3 3" vertical={false} />
-                <XAxis dataKey="label" tick={{ fontSize: 9.5, fill: "#5B6464" }} tickLine={false} axisLine={false} />
-                <YAxis tick={{ fontSize: 10, fill: "#5B6464" }} tickLine={false} axisLine={false} allowDecimals={false} />
+                <XAxis dataKey="label" tick={{ fontSize: 14.5, fill: "#5B6464" }} tickLine={false} axisLine={false} />
+                <YAxis tick={{ fontSize: 14, fill: "#5B6464" }} tickLine={false} axisLine={false} allowDecimals={false} />
                 <Tooltip
-                  contentStyle={{ borderRadius: 12, border: "1px solid #D8E3E2", fontSize: 12 }}
+                  contentStyle={{ borderRadius: 12, border: "1px solid #D8E3E2", fontSize: 14 }}
                   formatter={(v) => [suppress(v), "visits"]}
                 />
                 <Line type="monotone" dataKey="visits" stroke="#F9A51A" strokeWidth={2.4} dot={{ r: 2 }} />
@@ -256,10 +286,10 @@ function AnalyticsPage() {
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={byAge} margin={{ top: 8, right: 10, left: -22, bottom: 0 }}>
                 <CartesianGrid stroke="#D8E3E2" strokeDasharray="3 3" vertical={false} />
-                <XAxis dataKey="name" tick={{ fontSize: 10, fill: "#5B6464" }} tickLine={false} axisLine={false} />
-                <YAxis tick={{ fontSize: 10, fill: "#5B6464" }} tickLine={false} axisLine={false} allowDecimals={false} />
+                <XAxis dataKey="name" tick={{ fontSize: 14, fill: "#5B6464" }} tickLine={false} axisLine={false} />
+                <YAxis tick={{ fontSize: 14, fill: "#5B6464" }} tickLine={false} axisLine={false} allowDecimals={false} />
                 <Tooltip
-                  contentStyle={{ borderRadius: 12, border: "1px solid #D8E3E2", fontSize: 12 }}
+                  contentStyle={{ borderRadius: 12, border: "1px solid #D8E3E2", fontSize: 14 }}
                   formatter={(v) => [suppress(v), "records"]}
                 />
                 <Bar dataKey="value" fill="#43C5C2" radius={[6, 6, 0, 0]} />
@@ -278,7 +308,7 @@ function AnalyticsPage() {
                   ))}
                 </Pie>
                 <Tooltip
-                  contentStyle={{ borderRadius: 12, border: "1px solid #D8E3E2", fontSize: 12 }}
+                  contentStyle={{ borderRadius: 12, border: "1px solid #D8E3E2", fontSize: 14 }}
                   formatter={(v, n) => [suppress(v), n]}
                 />
               </PieChart>
@@ -289,9 +319,9 @@ function AnalyticsPage() {
 
       <SectionCard className="mt-4" title="Department load">
         <div className="overflow-x-auto">
-          <table className="w-full text-[12.5px]">
+          <table className="w-full text-[14px]">
             <thead>
-              <tr className="text-left text-[11px] uppercase tracking-wide text-ink-500">
+              <tr className="text-left text-[14px] uppercase tracking-wide text-ink-500">
                 <th className="py-2 pr-3">Department</th>
                 <th className="py-2 pr-3">Records</th>
                 <th className="py-2">Share</th>
@@ -311,6 +341,15 @@ function AnalyticsPage() {
           </table>
         </div>
       </SectionCard>
+      <HospitalFormModal
+        open={addHospitalOpen}
+        onClose={() => setAddHospitalOpen(false)}
+        onSave={async (payload) => {
+          const created = await createHospital(payload);
+          setHospitals((prev) => [...prev, created]);
+          toast.success(t("hospital_added"));
+        }}
+      />
     </div>
   );
 }

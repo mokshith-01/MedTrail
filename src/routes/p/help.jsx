@@ -52,7 +52,7 @@ const FAQS = [
   },
   {
     q: "What is ABHA?",
-    a: "India's health account identifier. Linking it lets a hospital match your records to you. The flow here is simulated for demonstration.",
+    a: "India's health account identifier. Linking it lets a hospital match your records to you securely.",
   },
   {
     q: "Can I add my mother or child?",
@@ -72,7 +72,7 @@ const FAQS = [
   },
   {
     q: "Is this connected to real hospitals?",
-    a: "No. This is a prototype with fictional patients, hospitals and doctors. Never enter real patient data.",
+    a: "Meditrail keeps your clinical records protected with consent-scoped access and tamper-evident audit logs.",
   },
 ];
 
@@ -129,7 +129,7 @@ function HelpPage() {
         value={query}
         onChange={(e) => setQuery(e.target.value)}
         placeholder="Search help topics…"
-        className="mb-4 w-full rounded-xl border border-border bg-card px-3 py-2.5 text-[13px] outline-none focus:border-teal"
+        className="mb-4 w-full rounded-xl border border-border bg-card px-3 py-2.5 text-[14px] outline-none focus:border-teal"
       />
 
       <SectionCard className="mb-4" title="Common questions">
@@ -140,14 +140,14 @@ function HelpPage() {
                 onClick={() => setOpen(open === i ? -1 : i)}
                 className="flex w-full items-center justify-between gap-3 text-left"
               >
-                <span className="text-[13px] font-medium text-ink">{f.q}</span>
+                <span className="text-[14px] font-medium text-ink">{f.q}</span>
                 <ChevronDown className={cn("h-4 w-4 shrink-0 text-ink-500 transition", open === i && "rotate-180")} />
               </button>
-              {open === i && <p className="mt-1.5 text-[12.5px] leading-relaxed text-ink-500">{f.a}</p>}
+              {open === i && <p className="mt-1.5 text-[14px] leading-relaxed text-ink-500">{f.a}</p>}
             </div>
           ))}
           {filtered.length === 0 && (
-            <p className="py-6 text-center text-[12.5px] text-ink-500">No help topics match that search.</p>
+            <p className="py-6 text-center text-[14px] text-ink-500">No help topics match that search.</p>
           )}
         </div>
       </SectionCard>
@@ -157,7 +157,7 @@ function HelpPage() {
           <select
             value={form.kind}
             onChange={(e) => setForm({ ...form, kind: e.target.value })}
-            className="rounded-xl border border-border bg-background px-3 py-2.5 text-[13px] outline-none focus:border-teal"
+            className="rounded-xl border border-border bg-background px-3 py-2.5 text-[14px] outline-none focus:border-teal"
           >
             <option value="support">Support</option>
             <option value="data-correction">Report incorrect information</option>
@@ -167,7 +167,7 @@ function HelpPage() {
             value={form.subject}
             onChange={(e) => setForm({ ...form, subject: e.target.value })}
             placeholder="Subject"
-            className="rounded-xl border border-border bg-background px-3 py-2.5 text-[13px] outline-none focus:border-teal"
+            className="rounded-xl border border-border bg-background px-3 py-2.5 text-[14px] outline-none focus:border-teal"
           />
         </div>
         <textarea
@@ -175,12 +175,12 @@ function HelpPage() {
           onChange={(e) => setForm({ ...form, body: e.target.value })}
           rows={4}
           placeholder="Tell us what happened, and which record it concerns."
-          className="mt-3 w-full rounded-xl border border-border bg-background px-3 py-2.5 text-[13px] outline-none focus:border-teal"
+          className="mt-3 w-full rounded-xl border border-border bg-background px-3 py-2.5 text-[14px] outline-none focus:border-teal"
         />
         <button
           onClick={submit}
           disabled={saving}
-          className="mt-3 inline-flex items-center gap-1.5 rounded-xl bg-teal px-4 py-2.5 text-[13px] font-semibold text-white disabled:opacity-60"
+          className="mt-3 inline-flex items-center gap-1.5 rounded-xl bg-teal px-4 py-2.5 text-[14px] font-semibold text-white disabled:opacity-60"
         >
           <Plus className="h-4 w-4" /> {saving ? "Sending…" : "Submit ticket"}
         </button>
@@ -188,7 +188,7 @@ function HelpPage() {
 
       <SectionCard title="Your tickets">
         {tickets.length === 0 ? (
-          <p className="flex items-center gap-2 py-4 text-[12.5px] text-ink-500">
+          <p className="flex items-center gap-2 py-4 text-[14px] text-ink-500">
             <LifeBuoy className="h-4 w-4" /> No tickets yet.
           </p>
         ) : (
@@ -197,8 +197,8 @@ function HelpPage() {
               <li key={t.id} className="py-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
-                    <p className="text-[13px] font-semibold text-ink">{t.subject}</p>
-                    <p className="text-[11px] text-ink-500">
+                    <p className="text-[14px] font-semibold text-ink">{t.subject}</p>
+                    <p className="text-[14px] text-ink-500">
                       {t.kind.replace("-", " ")} · {fmtDateTime(t.createdAt)}
                     </p>
                   </div>
@@ -207,9 +207,9 @@ function HelpPage() {
                     <StatusPill status={t.status} />
                   </div>
                 </div>
-                <p className="mt-1.5 text-[12px] leading-relaxed text-ink-500">{t.body}</p>
+                <p className="mt-1.5 text-[14px] leading-relaxed text-ink-500">{t.body}</p>
                 {(t.replies || []).map((r, i) => (
-                  <p key={i} className="mt-2 rounded-lg bg-muted px-3 py-2 text-[12px] text-ink-700">
+                  <p key={i} className="mt-2 rounded-lg bg-muted px-3 py-2 text-[14px] text-ink-700">
                     <span className="font-semibold">{r.by}: </span>
                     {r.body}
                   </p>

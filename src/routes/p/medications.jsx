@@ -1,9 +1,11 @@
 import { useEffect, useMemo, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
-import { Check, Clock, Pill as PillIcon, Plus, X } from "lucide-react";
+import { Check, Clock, Pencil, Pill as PillIcon, Plus } from "lucide-react";
 import { toast } from "sonner";
 import { usePatient } from "@/lib/patientContext";
-import { addMedication, getMedications, logDose, updateMedication } from "@/lib/api";
+import { addMedication, deleteMedication, getMedications, logDose, updateMedication } from "@/lib/api";
+import { useT } from "@/lib/i18n";
+import { ConfirmDeleteButton, EditedBadge } from "@/components/common/EditHistoryControls";
 import { adherence, buildTodayDoses } from "@/lib/doses";
 import { fmtDate } from "@/lib/format";
 import {
@@ -30,8 +32,10 @@ const FREQ = [
 
 function MedicationsPage() {
   const { patient } = usePatient();
+  const t = useT();
   const [meds, setMeds] = useState(null);
   const [showAdd, setShowAdd] = useState(false);
+  const [editingId, setEditingId] = useState(null);
   const [form, setForm] = useState({ name: "", dose: "", freq: 1, instructions: "" });
   const [saving, setSaving] = useState(false);
 
@@ -64,19 +68,36 @@ function MedicationsPage() {
     setSaving(true);
     try {
       const preset = FREQ.find((f) => f.value === form.freq) || FREQ[0];
-      await addMedication({
-        patientId: patient.id,
-        name: form.name,
-        dose: form.dose,
-        timesPerDay: preset.value,
-        times: preset.times,
-        instructions: form.instructions,
-        prescribedBy: "Added by patient",
-      });
+      if (editingId) {
+        const prev = (meds || []).find((m) => m.id === editingId);
+        await updateMedication(
+          editingId,
+          {
+            name: form.name,
+            dose: form.dose,
+            timesPerDay: preset.value,
+            times: preset.times,
+            instructions: form.instructions,
+          },
+          prev,
+        );
+        setEditingId(null);
+        toast.success(t("common_saved"));
+      } else {
+        await addMedication({
+          patientId: patient.id,
+          name: form.name,
+          dose: form.dose,
+          timesPerDay: preset.value,
+          times: preset.times,
+          instructions: form.instructions,
+          prescribedBy: "Added by patient",
+        });
+        toast.success(t("common_saved"));
+      }
       setForm({ name: "", dose: "", freq: 1, instructions: "" });
       setShowAdd(false);
       await load();
-      toast.success("Medicine added");
     } catch {
       toast.error("Could not add the medicine");
     } finally {
@@ -97,7 +118,7 @@ function MedicationsPage() {
         actions={
           <button
             onClick={() => setShowAdd((v) => !v)}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-teal px-4 py-2.5 text-[13px] font-semibold text-white"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-teal px-4 py-2.5 text-[14px] font-semibold text-white"
           >
             <Plus className="h-4 w-4" /> Add medicine
           </button>
@@ -106,15 +127,15 @@ function MedicationsPage() {
 
       <div className="mb-5 grid gap-3 sm:grid-cols-3">
         <div className="surface p-4">
-          <p className="text-[11px] font-semibold uppercase tracking-wide text-ink-500">Adherence (7 days)</p>
+          <p className="text-[14px] font-semibold uppercase tracking-wide text-ink-500">Adherence (7 days)</p>
           <p className="mt-1.5 text-[24px] font-semibold num text-teal">{week === null ? "—" : `${week}%`}</p>
         </div>
         <div className="surface p-4">
-          <p className="text-[11px] font-semibold uppercase tracking-wide text-ink-500">Adherence (30 days)</p>
+          <p className="text-[14px] font-semibold uppercase tracking-wide text-ink-500">Adherence (30 days)</p>
           <p className="mt-1.5 text-[24px] font-semibold num text-teal">{month === null ? "—" : `${month}%`}</p>
         </div>
         <div className="surface p-4">
-          <p className="text-[11px] font-semibold uppercase tracking-wide text-ink-500">Active medicines</p>
+          <p className="text-[14px] font-semibold uppercase tracking-wide text-ink-500">Active medicines</p>
           <p className="mt-1.5 text-[24px] font-semibold num text-ink">{active.length}</p>
         </div>
       </div>
@@ -126,18 +147,18 @@ function MedicationsPage() {
               value={form.name}
               onChange={(e) => setForm({ ...form, name: e.target.value })}
               placeholder="Medicine name"
-              className="rounded-xl border border-border bg-background px-3 py-2.5 text-[13px] outline-none focus:border-teal"
+              className="rounded-xl border border-border bg-background px-3 py-2.5 text-[14px] outline-none focus:border-teal"
             />
             <input
               value={form.dose}
               onChange={(e) => setForm({ ...form, dose: e.target.value })}
               placeholder="Dose (e.g. 500 mg)"
-              className="rounded-xl border border-border bg-background px-3 py-2.5 text-[13px] outline-none focus:border-teal"
+              className="rounded-xl border border-border bg-background px-3 py-2.5 text-[14px] outline-none focus:border-teal"
             />
             <select
               value={form.freq}
               onChange={(e) => setForm({ ...form, freq: Number(e.target.value) })}
-              className="rounded-xl border border-border bg-background px-3 py-2.5 text-[13px] outline-none focus:border-teal"
+              className="rounded-xl border border-border bg-background px-3 py-2.5 text-[14px] outline-none focus:border-teal"
             >
               {FREQ.map((f, i) => (
                 <option key={f.label} value={f.value} disabled={FREQ.findIndex((x) => x.value === f.value) !== i}>
@@ -149,20 +170,20 @@ function MedicationsPage() {
               value={form.instructions}
               onChange={(e) => setForm({ ...form, instructions: e.target.value })}
               placeholder="Instructions (after food, etc.)"
-              className="rounded-xl border border-border bg-background px-3 py-2.5 text-[13px] outline-none focus:border-teal"
+              className="rounded-xl border border-border bg-background px-3 py-2.5 text-[14px] outline-none focus:border-teal"
             />
           </div>
           <div className="mt-3 flex gap-2">
             <button
               onClick={submit}
               disabled={saving}
-              className="rounded-xl bg-teal px-4 py-2.5 text-[13px] font-semibold text-white disabled:opacity-60"
+              className="rounded-xl bg-teal px-4 py-2.5 text-[14px] font-semibold text-white disabled:opacity-60"
             >
               {saving ? "Saving…" : "Save medicine"}
             </button>
             <button
               onClick={() => setShowAdd(false)}
-              className="rounded-xl border border-border px-4 py-2.5 text-[13px] font-semibold text-ink-700"
+              className="rounded-xl border border-border px-4 py-2.5 text-[14px] font-semibold text-ink-700"
             >
               Cancel
             </button>
@@ -172,7 +193,7 @@ function MedicationsPage() {
 
       <SectionCard className="mb-5" title="Today's schedule" subtitle="Taken, snoozed or skipped doses are recorded">
         {doses.length === 0 ? (
-          <p className="text-[13px] text-ink-500">No doses scheduled today.</p>
+          <p className="text-[14px] text-ink-500">No doses scheduled today.</p>
         ) : (
           <ul className="space-y-2">
             {doses.map((dose) => (
@@ -180,29 +201,29 @@ function MedicationsPage() {
                 key={dose.scheduledFor}
                 className="flex flex-wrap items-center gap-3 rounded-xl border border-border px-3 py-2.5"
               >
-                <span className="flex items-center gap-1.5 text-[12px] font-semibold text-ink-500 num">
+                <span className="flex items-center gap-1.5 text-[14px] font-semibold text-ink-500 num">
                   <Clock className="h-3.5 w-3.5" /> {dose.time}
                 </span>
-                <span className="flex-1 text-[13px] font-medium text-ink">
+                <span className="flex-1 text-[14px] font-medium text-ink">
                   {dose.medication.name} {dose.medication.dose}
                 </span>
                 {dose.status === "pending" ? (
                   <span className="flex gap-1.5">
                     <button
                       onClick={() => act(dose, "taken")}
-                      className="rounded-lg bg-teal px-2.5 py-1.5 text-[11px] font-semibold text-white"
+                      className="rounded-lg bg-teal px-2.5 py-1.5 text-[14px] font-semibold text-white"
                     >
                       Taken
                     </button>
                     <button
                       onClick={() => act(dose, "snoozed")}
-                      className="rounded-lg border border-border px-2.5 py-1.5 text-[11px] font-semibold text-ink-700"
+                      className="rounded-lg border border-border px-2.5 py-1.5 text-[14px] font-semibold text-ink-700"
                     >
                       Snooze
                     </button>
                     <button
                       onClick={() => act(dose, "missed")}
-                      className="rounded-lg border border-border px-2.5 py-1.5 text-[11px] font-semibold text-ink-500"
+                      className="rounded-lg border border-border px-2.5 py-1.5 text-[14px] font-semibold text-ink-500"
                     >
                       Skip
                     </button>
@@ -227,30 +248,63 @@ function MedicationsPage() {
             {active.map((m) => (
               <li key={m.id} className="flex flex-wrap items-start justify-between gap-3 py-3">
                 <div className="min-w-0">
-                  <p className="text-[13.5px] font-semibold text-ink">
+                  <p className="text-[14px] font-semibold text-ink">
                     {m.name} {m.dose}
                   </p>
-                  <p className="mt-0.5 text-[11.5px] text-ink-500">
+                  <p className="mt-0.5 text-[14px] text-ink-500">
                     {(m.times || []).join(", ") || `${m.timesPerDay}× daily`}
                     {m.instructions ? ` · ${m.instructions}` : ""}
                   </p>
-                  <p className="mt-0.5 text-[11px] text-ink-500">
+                  <p className="mt-0.5 text-[14px] text-ink-500">
                     {m.prescribedBy ? `Prescribed by ${m.prescribedBy}` : "Added by you"}
                     {m.hospitalName ? ` · ${m.hospitalName}` : ""}
                   </p>
                 </div>
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
+                  <EditedBadge
+                    entity="Medication"
+                    id={m.id}
+                    onRestore={async (snap) => {
+                      const { id, created_date, updated_date, created_by, ...rest } = snap;
+                      await updateMedication(m.id, rest, m);
+                      await load();
+                    }}
+                  />
                   <StatusPill status={m.status} />
                   <button
+                    type="button"
+                    onClick={() => {
+                      setEditingId(m.id);
+                      setForm({
+                        name: m.name || "",
+                        dose: m.dose || "",
+                        freq: m.timesPerDay || 1,
+                        instructions: m.instructions || "",
+                      });
+                      setShowAdd(true);
+                    }}
+                    className="inline-flex min-h-[48px] items-center gap-1 rounded-xl border border-border px-3 text-[14px] font-semibold text-ink-700"
+                  >
+                    <Pencil className="h-4 w-4" /> {t("common_edit")}
+                  </button>
+                  <button
                     onClick={async () => {
-                      await updateMedication(m.id, { status: "stopped", endDate: new Date().toISOString() });
+                      await updateMedication(m.id, { status: "stopped", endDate: new Date().toISOString() }, m);
                       await load();
                       toast.success("Marked as stopped");
                     }}
-                    className="rounded-lg border border-border px-2.5 py-1.5 text-[11px] font-semibold text-ink-500"
+                    className="min-h-[48px] rounded-xl border border-border px-3 text-[14px] font-semibold text-ink-500"
                   >
                     Stop
                   </button>
+                  <ConfirmDeleteButton
+                    iconOnly
+                    onConfirm={async () => {
+                      await deleteMedication(m.id);
+                      await load();
+                      toast.success(t("common_deleted"));
+                    }}
+                  />
                 </div>
               </li>
             ))}
@@ -264,10 +318,10 @@ function MedicationsPage() {
             {past.map((m) => (
               <li key={m.id} className="flex items-center justify-between gap-3 py-2.5">
                 <div>
-                  <p className="text-[13px] font-medium text-ink">
+                  <p className="text-[14px] font-medium text-ink">
                     {m.name} {m.dose}
                   </p>
-                  <p className="text-[11px] text-ink-500">
+                  <p className="text-[14px] text-ink-500">
                     {fmtDate(m.startDate)} → {m.endDate ? fmtDate(m.endDate) : "—"}
                   </p>
                 </div>

@@ -109,7 +109,7 @@ function DoctorPatients() {
       />
 
       {doctor.status !== "verified" && (
-        <div className="mb-5 rounded-2xl border border-[#F3CFCB] bg-[#FBE7E5] px-4 py-3 text-[12.5px] text-ink-700">
+        <div className="mb-5 rounded-2xl border border-[#F3CFCB] bg-[#FBE7E5] px-4 py-3 text-[14px] text-ink-700">
           <span className="font-semibold text-critical">Verification {doctor.status}.</span> You can
           send requests, but records stay locked until an admin approves your profile.
         </div>
@@ -124,10 +124,10 @@ function DoctorPatients() {
               onChange={(e) => setQuery(e.target.value)}
               onKeyDown={(e) => e.key === "Enter" && search()}
               placeholder="MTR-4829-1175 or 98490 11234"
-              className="w-full bg-transparent text-[13px] outline-none"
+              className="w-full bg-transparent text-[14px] outline-none"
             />
           </div>
-          <button onClick={search} className="rounded-xl bg-teal px-4 py-2.5 text-[13px] font-semibold text-white">
+          <button onClick={search} className="rounded-xl bg-teal px-4 py-2.5 text-[14px] font-semibold text-white">
             Search
           </button>
         </div>
@@ -138,8 +138,8 @@ function DoctorPatients() {
               <li key={p.id} className="rounded-xl border border-border p-3">
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <div>
-                    <p className="text-[13.5px] font-semibold text-ink">{p.name}</p>
-                    <p className="text-[11.5px] text-ink-500">
+                    <p className="text-[14px] font-semibold text-ink">{p.name}</p>
+                    <p className="text-[14px] text-ink-500">
                       {ageFromDob(p.dob)} yrs · {p.sex} · {p.tesseraId}
                     </p>
                   </div>
@@ -147,7 +147,7 @@ function DoctorPatients() {
                     <Link
                       to="/d/patient/$id"
                       params={{ id: p.id }}
-                      className="rounded-lg bg-teal px-3 py-1.5 text-[11.5px] font-semibold text-white"
+                      className="rounded-lg bg-teal px-3 py-1.5 text-[14px] font-semibold text-white"
                     >
                       Open record
                     </Link>
@@ -155,13 +155,13 @@ function DoctorPatients() {
                     <div className="flex gap-1.5">
                       <button
                         onClick={() => setTarget({ patient: p, mode: "request" })}
-                        className="rounded-lg border border-teal/40 px-3 py-1.5 text-[11.5px] font-semibold text-teal"
+                        className="rounded-lg border border-teal/40 px-3 py-1.5 text-[14px] font-semibold text-teal"
                       >
                         Request access
                       </button>
                       <button
                         onClick={() => setTarget({ patient: p, mode: "otp" })}
-                        className="inline-flex items-center gap-1 rounded-lg border border-border px-3 py-1.5 text-[11.5px] font-semibold text-ink-700"
+                        className="inline-flex items-center gap-1 rounded-lg border border-border px-3 py-1.5 text-[14px] font-semibold text-ink-700"
                       >
                         <KeyRound className="h-3 w-3" /> OTP
                       </button>
@@ -173,12 +173,12 @@ function DoctorPatients() {
                   <div className="mt-3 rounded-xl bg-muted p-3">
                     {target.mode === "request" ? (
                       <>
-                        <p className="text-[11px] font-semibold uppercase tracking-wide text-ink-500">
+                        <p className="text-[14px] font-semibold uppercase tracking-wide text-ink-500">
                           What do you need?
                         </p>
                         <div className="mt-1.5 grid gap-1.5 sm:grid-cols-2">
                           {CATEGORIES.map((cat) => (
-                            <label key={cat} className="flex items-center gap-2 text-[12px] text-ink-700">
+                            <label key={cat} className="flex items-center gap-2 text-[14px] text-ink-700">
                               <input
                                 type="checkbox"
                                 checked={scope.includes(cat)}
@@ -199,18 +199,18 @@ function DoctorPatients() {
                           value={reason}
                           onChange={(e) => setReason(e.target.value)}
                           placeholder="Clinical reason (the patient sees this)"
-                          className="mt-2 w-full rounded-lg border border-border bg-card px-3 py-2 text-[12.5px] outline-none focus:border-teal"
+                          className="mt-2 w-full rounded-lg border border-border bg-card px-3 py-2 text-[14px] outline-none focus:border-teal"
                         />
                         <div className="mt-2 flex gap-2">
                           <button
                             onClick={() => sendRequest(p)}
-                            className="rounded-lg bg-teal px-3 py-1.5 text-[11.5px] font-semibold text-white"
+                            className="rounded-lg bg-teal px-3 py-1.5 text-[14px] font-semibold text-white"
                           >
                             Send request
                           </button>
                           <button
                             onClick={() => setTarget(null)}
-                            className="rounded-lg border border-border px-3 py-1.5 text-[11.5px] font-semibold text-ink-700"
+                            className="rounded-lg border border-border px-3 py-1.5 text-[14px] font-semibold text-ink-700"
                           >
                             Cancel
                           </button>
@@ -218,7 +218,7 @@ function DoctorPatients() {
                       </>
                     ) : (
                       <>
-                        <p className="text-[11px] font-semibold uppercase tracking-wide text-ink-500">
+                        <p className="text-[14px] font-semibold uppercase tracking-wide text-ink-500">
                           Enter the 6-digit code from the patient's screen
                         </p>
                         <div className="mt-1.5 flex gap-2">
@@ -230,19 +230,19 @@ function DoctorPatients() {
                           />
                           <button
                             onClick={() => applyOtp(p)}
-                            className="rounded-lg bg-teal px-3 py-1.5 text-[11.5px] font-semibold text-white"
+                            className="rounded-lg bg-teal px-3 py-1.5 text-[14px] font-semibold text-white"
                           >
                             Verify
                           </button>
                           <button
                             onClick={() => setTarget(null)}
-                            className="rounded-lg border border-border px-3 py-1.5 text-[11.5px] font-semibold text-ink-700"
+                            className="rounded-lg border border-border px-3 py-1.5 text-[14px] font-semibold text-ink-700"
                           >
                             Cancel
                           </button>
                         </div>
-                        <p className="mt-1.5 text-[11px] text-ink-500">
-                          Demo: 123456 always works, or the live code the patient generated.
+                        <p className="mt-1.5 text-[14px] text-ink-500">
+                          Enter the 6-digit verification code from the patient's app.
                         </p>
                       </>
                     )}
@@ -273,8 +273,8 @@ function DoctorPatients() {
               return (
                 <li key={p.id} className="flex flex-wrap items-center justify-between gap-2 py-3">
                   <div>
-                    <p className="text-[13.5px] font-semibold text-ink">{p.name}</p>
-                    <p className="text-[11.5px] text-ink-500">
+                    <p className="text-[14px] font-semibold text-ink">{p.name}</p>
+                    <p className="text-[14px] text-ink-500">
                       {p.tesseraId} ·{" "}
                       {hours === null ? "until revoked" : `${hours} h remaining`}
                     </p>
@@ -286,7 +286,7 @@ function DoctorPatients() {
                     <Link
                       to="/d/patient/$id"
                       params={{ id: p.id }}
-                      className="rounded-lg bg-teal px-3 py-1.5 text-[11.5px] font-semibold text-white"
+                      className="rounded-lg bg-teal px-3 py-1.5 text-[14px] font-semibold text-white"
                     >
                       Open
                     </Link>
@@ -303,10 +303,10 @@ function DoctorPatients() {
           {consents.slice(0, 8).map((c) => (
             <li key={c.id} className="flex flex-wrap items-center justify-between gap-2 py-2.5">
               <div>
-                <p className="text-[12.5px] font-medium text-ink">
+                <p className="text-[14px] font-medium text-ink">
                   {c.reason || "Clinical review"}
                 </p>
-                <p className="text-[11px] text-ink-500">
+                <p className="text-[14px] text-ink-500">
                   {fmtDateTime(c.createdAt)} · {c.method}
                 </p>
               </div>
@@ -314,7 +314,7 @@ function DoctorPatients() {
             </li>
           ))}
           {consents.length === 0 && (
-            <li className="py-4 text-[12.5px] text-ink-500">No requests yet.</li>
+            <li className="py-4 text-[14px] text-ink-500">No requests yet.</li>
           )}
         </ul>
       </SectionCard>

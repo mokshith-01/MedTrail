@@ -47,7 +47,7 @@ function AdminAudit() {
             key={f}
             onClick={() => setOutcome(f)}
             className={cn(
-              "rounded-full border px-3 py-1.5 text-[11.5px] font-semibold capitalize",
+              "rounded-full border px-3 py-1.5 text-[14px] font-semibold capitalize",
               outcome === f ? "border-teal bg-teal text-white" : "border-border bg-card text-ink-500",
             )}
           >
@@ -58,9 +58,9 @@ function AdminAudit() {
 
       <SectionCard>
         <div className="overflow-x-auto">
-          <table className="w-full text-[12px]">
+          <table className="w-full text-[14px]">
             <thead>
-              <tr className="text-left text-[10.5px] uppercase tracking-wide text-ink-500">
+              <tr className="text-left text-[14px] uppercase tracking-wide text-ink-500">
                 <th className="py-2 pr-3">When</th>
                 <th className="py-2 pr-3">Actor</th>
                 <th className="py-2 pr-3">Action</th>
@@ -83,7 +83,7 @@ function AdminAudit() {
                       {e.outcome}
                     </Pill>
                   </td>
-                  <td className="py-2 font-mono text-[10px] text-ink-500">
+                  <td className="py-2 font-mono text-[14px] text-ink-500">
                     {String(e.hash || "").slice(0, 12)}…
                   </td>
                 </tr>
@@ -92,11 +92,11 @@ function AdminAudit() {
           </table>
         </div>
         {filtered.length === 0 && (
-          <p className="py-6 text-center text-[12.5px] text-ink-500">No entries with this outcome.</p>
+          <p className="py-6 text-center text-[14px] text-ink-500">No entries with this outcome.</p>
         )}
       </SectionCard>
 
-      <p className="mt-4 text-center text-[11px] text-ink-500">
+      <p className="mt-4 text-center text-[14px] text-ink-500">
         Chain verified by recomputing SHA-256(prevHash + entry) for every row.
       </p>
     </div>

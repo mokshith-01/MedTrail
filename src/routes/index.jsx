@@ -60,7 +60,7 @@ function LandingPage() {
 
         <section className="bg-card">
           <div className="mx-auto max-w-[1180px] px-5 py-14 text-center lg:py-16">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-teal">
+            <p className="text-[14px] font-semibold uppercase tracking-[0.16em] text-teal">
               {BRAND.tagline}
             </p>
             <h2 className="mx-auto mt-3 max-w-[22ch] font-heading text-[26px] font-bold leading-tight tracking-[-0.02em] text-ink sm:text-[34px]">
@@ -69,13 +69,13 @@ function LandingPage() {
             <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
               <Link
                 to="/register"
-                className="inline-flex items-center rounded-xl bg-teal px-5 py-3 text-[13.5px] font-semibold text-white transition hover:bg-teal-900"
+                className="inline-flex items-center rounded-xl bg-teal px-5 py-3 text-[14px] font-semibold text-white transition hover:bg-teal-900"
               >
                 Create your account
               </Link>
               <Link
                 to="/login"
-                className="inline-flex items-center rounded-xl border border-teal/25 bg-card px-5 py-3 text-[13.5px] font-semibold text-teal transition hover:border-teal/50 hover:bg-teal-50"
+                className="inline-flex items-center rounded-xl border border-teal/25 bg-card px-5 py-3 text-[14px] font-semibold text-teal transition hover:border-teal/50 hover:bg-teal-50"
               >
                 Sign in
               </Link>

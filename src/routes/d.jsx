@@ -1,61 +1,53 @@
 import { useEffect } from "react";
 import { Outlet, createFileRoute, useNavigate } from "@tanstack/react-router";
-import {
-  CalendarDays,
-  ClipboardList,
-  Home,
-  Pill,
-  UserRound,
-  Users,
-} from "lucide-react";
+import { CalendarDays, Home, Pill, UserRound, Users } from "lucide-react";
 import AppShell from "@/components/shell/AppShell";
 import { DoctorProvider, useDoctor } from "@/lib/doctorContext";
 import { useSession } from "@/lib/session";
+import { useT } from "@/lib/i18n";
 
 export const Route = createFileRoute("/d")({
   component: DoctorLayout,
 });
 
-const NAV = [
-  { label: "Today", short: "Today", to: "/d/home", icon: Home },
-  { label: "My patients", short: "Patients", to: "/d/patients", icon: Users },
-  { label: "Appointments", short: "Agenda", to: "/d/appointments", icon: CalendarDays },
-  { label: "Prescriptions", short: "Rx", to: "/d/prescriptions", icon: Pill },
-  { label: "Profile & verification", short: "Profile", to: "/d/profile", icon: UserRound },
-];
-
 function Shell() {
   const { doctor, hospital, loading } = useDoctor();
   const { role } = useSession();
+  const t = useT();
   const navigate = useNavigate();
 
   useEffect(() => {
     if (role && role !== "doctor") navigate({ to: "/" });
   }, [role, navigate]);
 
+  const nav = [
+    { label: t("common_today"), short: t("common_today"), to: "/d/home", icon: Home },
+    { label: t("nav_my_patients"), short: t("nav_patients"), to: "/d/patients", icon: Users },
+    { label: t("nav_appointments"), short: t("nav_agenda"), to: "/d/appointments", icon: CalendarDays },
+    { label: t("nav_prescriptions"), short: t("nav_rx"), to: "/d/prescriptions", icon: Pill },
+    { label: t("nav_profile_verification"), short: t("nav_profile"), to: "/d/profile", icon: UserRound },
+  ];
+
   return (
     <AppShell
-      nav={NAV}
-      actorLabel={loading ? "Loading…" : doctor?.name || "Doctor"}
+      nav={nav}
+      actorLabel={loading ? t("common_loading") : doctor?.name || t("reg_tab_doctor")}
       actorSub={doctor ? `${doctor.department} · ${hospital?.name || ""}` : ""}
       userId={doctor?.id}
     >
       {loading ? (
-        <div className="flex items-center gap-3 py-16 text-[13px] text-ink-500" role="status">
-          <span className="h-4 w-4 animate-spin rounded-full border-2 border-teal/20 border-t-teal" />
-          Opening your clinic…
+        <div className="flex items-center gap-3 py-16 text-[15px] text-ink-500" role="status">
+          <span className="h-5 w-5 animate-spin rounded-full border-2 border-teal/20 border-t-teal" />
+          {t("opening_clinic")}
         </div>
       ) : doctor ? (
         <Outlet />
       ) : (
         <div className="surface mt-8 p-6 text-center">
-          <p className="text-[15px] font-semibold text-ink">Doctor profile not found</p>
-          <p className="mt-1 text-[13px] text-ink-500">Reset the demo data from the welcome screen.</p>
+          <p className="text-[17px] font-semibold text-ink">{t("not_found_doctor")}</p>
+          <p className="mt-1.5 text-[15px] text-ink-500">{t("not_found_restore_hint")}</p>
         </div>
       )}
-      <span className="hidden">
-        <ClipboardList className="h-3 w-3" />
-      </span>
     </AppShell>
   );
 }

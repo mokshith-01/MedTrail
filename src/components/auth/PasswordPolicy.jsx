@@ -4,7 +4,7 @@ import { Check, Circle, ShieldAlert, X } from "lucide-react";
 export function PasswordRequirements({ id, rules }) {
   if (!rules.length) return null;
   return (
-    <ul id={id} aria-label="Password requirements" className="space-y-1 pt-1 text-xs">
+    <ul id={id} aria-label="Password requirements" className="space-y-1 pt-1 text-[14px]">
       {rules.map((rule) => (
         <li
           key={rule.code}

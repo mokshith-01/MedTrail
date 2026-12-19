@@ -4,6 +4,7 @@ import { Clock, KeyRound, Lock, QrCode, Share2, ShieldCheck } from "lucide-react
 import { toast } from "sonner";
 import { usePatient } from "@/lib/patientContext";
 import {
+  createHospital,
   denyConsent,
   getConsents,
   getDoctors,
@@ -11,6 +12,9 @@ import {
   grantConsent,
   revokeConsent,
 } from "@/lib/api";
+import { useT } from "@/lib/i18n";
+import HospitalMultiSelect from "@/components/common/HospitalMultiSelect";
+import { HospitalFormModal } from "@/components/common/EditHistoryControls";
 import { CATEGORIES, CATEGORY_LABELS } from "@/lib/accessGuard";
 import { issueCode, currentCode } from "@/lib/shareCode";
 import { fmtDateTime } from "@/lib/format";
@@ -39,9 +43,11 @@ const DURATIONS = [
 
 function SharePage() {
   const { patient } = usePatient();
+  const t = useT();
   const [consents, setConsents] = useState(null);
   const [doctors, setDoctors] = useState([]);
   const [hospitals, setHospitals] = useState([]);
+  const [addHospitalOpen, setAddHospitalOpen] = useState(false);
   const [drafts, setDrafts] = useState({});
   const [code, setCode] = useState(null);
   const [now, setNow] = useState(Date.now());
@@ -74,10 +80,17 @@ function SharePage() {
   );
 
   const draftFor = (consent) =>
-    drafts[consent.id] || { scope: consent.scope || CATEGORIES, hours: 168 };
+    drafts[consent.id] || {
+      scope: consent.scope || CATEGORIES,
+      hospitalIds: Array.isArray(consent.hospitalIds) ? consent.hospitalIds : [],
+      hours: 168,
+    };
 
   const setDraft = (id, patch) =>
-    setDrafts((d) => ({ ...d, [id]: { ...draftFor({ id, scope: CATEGORIES, hours: 168 }), ...patch } }));
+    setDrafts((d) => ({
+      ...d,
+      [id]: { ...draftFor({ id, scope: CATEGORIES, hospitalIds: [], hours: 168 }), ...patch },
+    }));
 
   const liveCode = useMemo(() => code || currentCode(), [code, now]);
 
@@ -99,24 +112,24 @@ function SharePage() {
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <div>
                     <p className="text-[14px] font-semibold text-ink">{doctorName(consent.doctorId)}</p>
-                    <p className="mt-0.5 text-[12px] text-ink-700">
+                    <p className="mt-0.5 text-[14px] text-ink-700">
                       {hospitals.find((h) => h.id === consent.hospitalId)?.name} · {fmtDateTime(consent.createdAt)}
                     </p>
                   </div>
                   <Pill tone="orange">Requested</Pill>
                 </div>
                 {consent.reason && (
-                  <p className="mt-2 rounded-lg bg-card/70 px-3 py-2 text-[12px] text-ink-700">
+                  <p className="mt-2 rounded-lg bg-card/70 px-3 py-2 text-[14px] text-ink-700">
                     “{consent.reason}”
                   </p>
                 )}
 
-                <p className="mt-3 text-[11px] font-semibold uppercase tracking-wide text-ink-500">
+                <p className="mt-3 text-[14px] font-semibold uppercase tracking-wide text-ink-500">
                   What they can see
                 </p>
                 <div className="mt-1.5 grid gap-1.5 sm:grid-cols-2">
                   {CATEGORIES.map((cat) => (
-                    <label key={cat} className="flex items-center gap-2 text-[12px] text-ink-700">
+                    <label key={cat} className="flex items-center gap-2 text-[14px] text-ink-700">
                       <input
                         type="checkbox"
                         checked={draft.scope.includes(cat)}
@@ -134,8 +147,19 @@ function SharePage() {
                   ))}
                 </div>
 
+                <div className="mt-3">
+                  <HospitalMultiSelect
+                    hospitals={hospitals}
+                    label={t("share_hospitals_scope")}
+                    placeholder={t("share_all_hospitals")}
+                    selectedIds={draft.hospitalIds || []}
+                    onChange={(ids) => setDraft(consent.id, { hospitalIds: ids })}
+                    onAddHospital={() => setAddHospitalOpen(true)}
+                  />
+                </div>
+
                 <div className="mt-3 flex flex-wrap items-center gap-2">
-                  <span className="text-[11px] font-semibold uppercase tracking-wide text-ink-500">
+                  <span className="text-[14px] font-semibold uppercase tracking-wide text-ink-500">
                     For
                   </span>
                   {DURATIONS.map((d) => (
@@ -143,7 +167,7 @@ function SharePage() {
                       key={d.label}
                       onClick={() => setDraft(consent.id, { hours: d.hours })}
                       className={cn(
-                        "rounded-full border px-2.5 py-1 text-[11px] font-semibold",
+                        "rounded-full border px-2.5 py-1 text-[14px] font-semibold",
                         draft.hours === d.hours
                           ? "border-teal bg-teal text-white"
                           : "border-ink/20 bg-card text-ink-700",
@@ -157,11 +181,16 @@ function SharePage() {
                 <div className="mt-3 flex gap-2">
                   <button
                     onClick={async () => {
-                      await grantConsent({ consent, scope: draft.scope, hours: draft.hours });
+                      await grantConsent({
+                        consent,
+                        scope: draft.scope,
+                        hospitalIds: draft.hospitalIds,
+                        hours: draft.hours,
+                      });
                       await load();
                       toast.success("Access granted");
                     }}
-                    className="rounded-xl bg-teal px-4 py-2 text-[12.5px] font-semibold text-white"
+                    className="rounded-xl bg-teal px-4 py-2 text-[14px] font-semibold text-white"
                   >
                     Approve
                   </button>
@@ -171,7 +200,7 @@ function SharePage() {
                       await load();
                       toast.success("Request denied");
                     }}
-                    className="rounded-xl border border-ink/20 bg-card px-4 py-2 text-[12.5px] font-semibold text-ink-700"
+                    className="rounded-xl border border-ink/20 bg-card px-4 py-2 text-[14px] font-semibold text-ink-700"
                   >
                     Deny
                   </button>
@@ -196,8 +225,8 @@ function SharePage() {
                   <li key={c.id} className="rounded-xl border border-border p-3">
                     <div className="flex items-start justify-between gap-2">
                       <div>
-                        <p className="text-[13px] font-semibold text-ink">{doctorName(c.doctorId)}</p>
-                        <p className="mt-0.5 text-[11.5px] text-ink-500">
+                        <p className="text-[14px] font-semibold text-ink">{doctorName(c.doctorId)}</p>
+                        <p className="mt-0.5 text-[14px] text-ink-500">
                           {hospitals.find((h) => h.id === c.hospitalId)?.name}
                         </p>
                       </div>
@@ -207,7 +236,7 @@ function SharePage() {
                           await load();
                           toast.success("Access revoked immediately");
                         }}
-                        className="rounded-lg border border-critical/40 px-2.5 py-1.5 text-[11px] font-semibold text-critical"
+                        className="rounded-lg border border-critical/40 px-2.5 py-1.5 text-[14px] font-semibold text-critical"
                       >
                         Revoke
                       </button>
@@ -219,7 +248,7 @@ function SharePage() {
                         </Pill>
                       ))}
                     </div>
-                    <p className="mt-2 flex items-center gap-1 text-[11px] text-ink-500">
+                    <p className="mt-2 flex items-center gap-1 text-[14px] text-ink-500">
                       <Clock className="h-3 w-3" />
                       {c.expiresAt
                         ? `${hoursLeft} h left · expires ${fmtDateTime(c.expiresAt)}`
@@ -240,10 +269,10 @@ function SharePage() {
             {liveCode ? (
               <div className="text-center">
                 <p className="text-[36px] font-semibold tracking-[0.24em] num text-teal">{liveCode.code}</p>
-                <p className="mt-1 text-[11.5px] text-ink-500">
+                <p className="mt-1 text-[14px] text-ink-500">
                   Expires {new Date(liveCode.expiresAt).toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" })}
                 </p>
-                <div className="mt-3 flex items-center justify-center gap-2 text-[11px] text-ink-500">
+                <div className="mt-3 flex items-center justify-center gap-2 text-[14px] text-ink-500">
                   <QrCode className="h-3.5 w-3.5" /> This code is for the front desk. For emergency
                   responders, use your Emergency QR.
                 </div>
@@ -252,11 +281,11 @@ function SharePage() {
               <div className="text-center">
                 <button
                   onClick={() => setCode(issueCode())}
-                  className="inline-flex items-center gap-2 rounded-xl bg-teal px-4 py-2.5 text-[13px] font-semibold text-white"
+                  className="inline-flex items-center gap-2 rounded-xl bg-teal px-4 py-2.5 text-[14px] font-semibold text-white"
                 >
                   <KeyRound className="h-4 w-4" /> Show a 6-digit code
                 </button>
-                <p className="mt-2 text-[11.5px] leading-relaxed text-ink-500">
+                <p className="mt-2 text-[14px] leading-relaxed text-ink-500">
                   The doctor enters this code to create a consent you can see here.
                 </p>
               </div>
@@ -264,7 +293,7 @@ function SharePage() {
           </SectionCard>
 
           <SectionCard title="How consent works">
-            <ul className="space-y-2 text-[12px] leading-relaxed text-ink-500">
+            <ul className="space-y-2 text-[14px] leading-relaxed text-ink-500">
               <li className="flex gap-2">
                 <ShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0 text-teal" />
                 Every access is written to a tamper-evident log you can read.
@@ -288,8 +317,8 @@ function SharePage() {
             {past.map((c) => (
               <li key={c.id} className="flex flex-wrap items-center justify-between gap-2 py-2.5">
                 <div>
-                  <p className="text-[12.5px] font-medium text-ink">{doctorName(c.doctorId)}</p>
-                  <p className="text-[11px] text-ink-500">
+                  <p className="text-[14px] font-medium text-ink">{doctorName(c.doctorId)}</p>
+                  <p className="text-[14px] text-ink-500">
                     {fmtDateTime(c.createdAt)} · {c.method}
                   </p>
                 </div>
@@ -302,6 +331,15 @@ function SharePage() {
           </ul>
         </SectionCard>
       )}
+      <HospitalFormModal
+        open={addHospitalOpen}
+        onClose={() => setAddHospitalOpen(false)}
+        onSave={async (payload) => {
+          const created = await createHospital(payload);
+          setHospitals((prev) => [...prev, created]);
+          toast.success(t("hospital_added"));
+        }}
+      />
     </div>
   );
 }

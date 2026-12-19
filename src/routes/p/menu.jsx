@@ -66,7 +66,7 @@ function MenuPage() {
       />
       {SECTIONS.map((section) => (
         <section key={section.title} className="mb-6">
-          <h2 className="mb-2.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-ink-500">
+          <h2 className="mb-2.5 text-[14px] font-semibold uppercase tracking-[0.14em] text-ink-500">
             {section.title}
           </h2>
           <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
@@ -79,14 +79,14 @@ function MenuPage() {
                 <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-teal-50 text-teal">
                   <item.icon className="h-4 w-4" />
                 </span>
-                <span className="text-[12.5px] font-semibold leading-snug text-ink">{item.label}</span>
+                <span className="text-[14px] font-semibold leading-snug text-ink">{item.label}</span>
               </Link>
             ))}
           </div>
         </section>
       ))}
-      <p className="flex items-center justify-center gap-1.5 text-[11px] text-ink-500">
-        <CreditCard className="h-3 w-3" /> Prototype with fictional data. Not for clinical use.
+      <p className="flex items-center justify-center gap-1.5 text-[14px] text-ink-500">
+        <CreditCard className="h-4 w-4" /> Meditrail Health Platform
       </p>
     </div>
   );

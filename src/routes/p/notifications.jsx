@@ -56,7 +56,7 @@ function NotificationsPage() {
               await markAllNotificationsRead(patient.id);
               await load();
             }}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-card px-3 py-2.5 text-[12.5px] font-semibold text-ink-700"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-card px-3 py-2.5 text-[14px] font-semibold text-ink-700"
           >
             <Check className="h-3.5 w-3.5" /> Mark all read
           </button>
@@ -69,7 +69,7 @@ function NotificationsPage() {
             key={f}
             onClick={() => setFilter(f)}
             className={cn(
-              "shrink-0 rounded-full border px-3 py-1.5 text-[11.5px] font-semibold capitalize transition",
+              "shrink-0 rounded-full border px-3 py-1.5 text-[14px] font-semibold capitalize transition",
               filter === f ? "border-teal bg-teal text-white" : "border-border bg-card text-ink-500",
             )}
           >
@@ -83,7 +83,7 @@ function NotificationsPage() {
       ) : (
         Object.entries(groups).map(([day, list]) => (
           <section key={day} className="mb-5">
-            <h2 className="mb-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-ink-500">
+            <h2 className="mb-2 text-[14px] font-semibold uppercase tracking-[0.14em] text-ink-500">
               {new Date(day).toLocaleDateString("en-IN", { weekday: "long", day: "2-digit", month: "short" })}
             </h2>
             <div className="space-y-2">
@@ -99,14 +99,14 @@ function NotificationsPage() {
                     <Bell className="h-3.5 w-3.5" />
                   </span>
                   <div className="min-w-0 flex-1">
-                    <p className="text-[13px] font-semibold text-ink">{n.title}</p>
-                    <p className="mt-0.5 text-[12px] leading-relaxed text-ink-500">{n.body}</p>
+                    <p className="text-[14px] font-semibold text-ink">{n.title}</p>
+                    <p className="mt-0.5 text-[14px] leading-relaxed text-ink-500">{n.body}</p>
                     <div className="mt-1 flex items-center gap-3">
-                      <span className="text-[10.5px] uppercase tracking-wide text-ink-500">
+                      <span className="text-[14px] uppercase tracking-wide text-ink-500">
                         {relativeTime(n.createdAt)}
                       </span>
                       {n.link && (
-                        <Link to={n.link} className="text-[11px] font-semibold text-teal">
+                        <Link to={n.link} className="text-[14px] font-semibold text-teal">
                           Open
                         </Link>
                       )}
@@ -116,7 +116,7 @@ function NotificationsPage() {
                             await markNotificationRead(n.id);
                             await load();
                           }}
-                          className="text-[11px] font-medium text-ink-500"
+                          className="text-[14px] font-medium text-ink-500"
                         >
                           Mark read
                         </button>
@@ -130,11 +130,11 @@ function NotificationsPage() {
         ))
       )}
 
-      <SectionCard title="Preferences" subtitle="Saved on this device for the prototype">
+      <SectionCard title="Preferences" subtitle="Saved on this device">
         <ul className="divide-y divide-border">
           {Object.entries(TYPE_LABEL).map(([key, label]) => (
             <li key={key} className="flex items-center justify-between py-2.5">
-              <span className="text-[12.5px] text-ink-700">{label}</span>
+              <span className="text-[14px] text-ink-700">{label}</span>
               <input type="checkbox" defaultChecked className="h-4 w-4 accent-[#10534F]" />
             </li>
           ))}

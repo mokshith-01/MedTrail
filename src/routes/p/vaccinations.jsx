@@ -70,7 +70,7 @@ function VaccinationsPage() {
       {overdue.length > 0 && (
         <div className="mb-5 flex items-start gap-2.5 rounded-2xl border border-[#F3CFCB] bg-[#FBE7E5] px-4 py-3">
           <AlertCircle className="mt-0.5 h-4 w-4 text-critical" />
-          <p className="text-[12.5px] leading-relaxed text-ink-700">
+          <p className="text-[14px] leading-relaxed text-ink-700">
             <span className="font-semibold text-critical">{overdue.length} dose{overdue.length > 1 ? "s" : ""} overdue.</span>{" "}
             {overdue.map((v) => `${v.vaccine} (dose ${v.doseNo})`).join(", ")}. Speak to your doctor
             about catch-up.
@@ -82,16 +82,16 @@ function VaccinationsPage() {
         <div className="lg:col-span-2 space-y-4">
           <SectionCard title="Due and overdue" subtitle="Record a dose once it has been given">
             {(overdue.length + due.length) === 0 ? (
-              <p className="text-[13px] text-ink-500">Everything on this schedule is up to date.</p>
+              <p className="text-[14px] text-ink-500">Everything on this schedule is up to date.</p>
             ) : (
               <ul className="divide-y divide-border">
                 {[...overdue, ...due].map((v) => (
                   <li key={v.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
                     <div className="min-w-0">
-                      <p className="text-[13.5px] font-semibold text-ink">
+                      <p className="text-[14px] font-semibold text-ink">
                         {v.vaccine} · dose {v.doseNo}
                       </p>
-                      <p className="mt-0.5 text-[11.5px] text-ink-500">
+                      <p className="mt-0.5 text-[14px] text-ink-500">
                         Due {fmtDate(v.dueDate)}
                         {v.schedule === "child" ? " · childhood schedule" : " · adult schedule"}
                       </p>
@@ -102,7 +102,7 @@ function VaccinationsPage() {
                       </Pill>
                       <button
                         onClick={() => setRecording(v)}
-                        className="rounded-lg border border-teal/40 px-2.5 py-1.5 text-[11.5px] font-semibold text-teal"
+                        className="rounded-lg border border-teal/40 px-2.5 py-1.5 text-[14px] font-semibold text-teal"
                       >
                         Record dose
                       </button>
@@ -117,31 +117,31 @@ function VaccinationsPage() {
             <SectionCard title={`Record ${recording.vaccine}`} subtitle="Batch number comes from the vaccine vial">
               <div className="grid gap-3 sm:grid-cols-2">
                 <label className="block">
-                  <span className="text-[11px] font-semibold uppercase tracking-wide text-ink-500">Date given</span>
+                  <span className="text-[14px] font-semibold uppercase tracking-wide text-ink-500">Date given</span>
                   <input
                     type="date"
                     value={givenOn}
                     onChange={(e) => setGivenOn(e.target.value)}
-                    className="mt-1.5 w-full rounded-xl border border-border bg-background px-3 py-2.5 text-[13px] outline-none focus:border-teal"
+                    className="mt-1.5 w-full rounded-xl border border-border bg-background px-3 py-2.5 text-[14px] outline-none focus:border-teal"
                   />
                 </label>
                 <label className="block">
-                  <span className="text-[11px] font-semibold uppercase tracking-wide text-ink-500">Batch number</span>
+                  <span className="text-[14px] font-semibold uppercase tracking-wide text-ink-500">Batch number</span>
                   <input
                     value={batch}
                     onChange={(e) => setBatch(e.target.value)}
                     placeholder="e.g. MR-7742"
-                    className="mt-1.5 w-full rounded-xl border border-border bg-background px-3 py-2.5 text-[13px] outline-none focus:border-teal"
+                    className="mt-1.5 w-full rounded-xl border border-border bg-background px-3 py-2.5 text-[14px] outline-none focus:border-teal"
                   />
                 </label>
               </div>
               <div className="mt-3 flex gap-2">
-                <button onClick={record} className="rounded-xl bg-teal px-4 py-2.5 text-[13px] font-semibold text-white">
+                <button onClick={record} className="rounded-xl bg-teal px-4 py-2.5 text-[14px] font-semibold text-white">
                   Save dose
                 </button>
                 <button
                   onClick={() => setRecording(null)}
-                  className="rounded-xl border border-border px-4 py-2.5 text-[13px] font-semibold text-ink-700"
+                  className="rounded-xl border border-border px-4 py-2.5 text-[14px] font-semibold text-ink-700"
                 >
                   Cancel
                 </button>
@@ -160,10 +160,10 @@ function VaccinationsPage() {
                   .map((v) => (
                     <li key={v.id} className="flex flex-wrap items-center justify-between gap-2 py-3">
                       <div>
-                        <p className="flex items-center gap-1.5 text-[13px] font-medium text-ink">
+                        <p className="flex items-center gap-1.5 text-[14px] font-medium text-ink">
                           <Check className="h-3.5 w-3.5 text-teal" /> {v.vaccine} · dose {v.doseNo}
                         </p>
-                        <p className="mt-0.5 text-[11.5px] text-ink-500">
+                        <p className="mt-0.5 text-[14px] text-ink-500">
                           {fmtDate(v.givenDate)}
                           {v.batchNo ? ` · batch ${v.batchNo}` : ""}
                         </p>
@@ -178,16 +178,16 @@ function VaccinationsPage() {
 
         <div>
           <SectionCard title="How this schedule works">
-            <p className="text-[12.5px] leading-relaxed text-ink-500">
+            <p className="text-[14px] leading-relaxed text-ink-500">
               {schedule === "child"
                 ? "Due dates are computed from the date of birth using a national-style childhood schedule: birth doses, then 6, 10 and 14 weeks, 9 months, 16–24 months, 5 years and 10 years."
                 : "The adult schedule tracks tetanus-diphtheria boosters every ten years, an annual influenza vaccine, and pneumococcal protection for adults with chronic conditions."}
             </p>
-            <p className="mt-3 flex items-center gap-1.5 text-[11.5px] text-ink-500">
+            <p className="mt-3 flex items-center gap-1.5 text-[14px] text-ink-500">
               <Clock className="h-3.5 w-3.5" /> Reminders appear 2 weeks before a dose is due.
             </p>
-            <p className="mt-3 rounded-xl bg-muted px-3 py-2 text-[11px] leading-relaxed text-ink-500">
-              Prototype schedule for demonstration. Always follow your paediatrician's advice.
+            <p className="mt-3 rounded-xl bg-muted px-3 py-2 text-[14px] leading-relaxed text-ink-500">
+              Follow your physician's or paediatrician's immunisation advice.
             </p>
           </SectionCard>
         </div>

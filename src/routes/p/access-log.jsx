@@ -48,12 +48,12 @@ function AccessLogPage() {
             <article key={e.id} className="surface p-3.5">
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <div className="min-w-0">
-                  <p className="text-[13px] font-semibold text-ink">{e.action.replace(/-/g, " ")}</p>
-                  <p className="mt-0.5 text-[12px] text-ink-500">
+                  <p className="text-[14px] font-semibold text-ink">{e.action.replace(/-/g, " ")}</p>
+                  <p className="mt-0.5 text-[14px] text-ink-500">
                     {e.actorLabel} {e.resource ? `· ${e.resource}` : ""}
                   </p>
-                  {e.details && <p className="mt-1 text-[11.5px] leading-relaxed text-ink-500">{e.details}</p>}
-                  <p className="mt-1.5 text-[10.5px] uppercase tracking-wide text-ink-500">
+                  {e.details && <p className="mt-1 text-[14px] leading-relaxed text-ink-500">{e.details}</p>}
+                  <p className="mt-1.5 text-[14px] uppercase tracking-wide text-ink-500">
                     {fmtDateTime(e.ts)} · hash {String(e.hash || "").slice(0, 10)}…
                   </p>
                 </div>
@@ -67,10 +67,10 @@ function AccessLogPage() {
       )}
 
       <SectionCard className="mt-5" title="How the chain works">
-        <p className="text-[12px] leading-relaxed text-ink-500">
+        <p className="text-[14px] leading-relaxed text-ink-500">
           Each entry stores a hash of the previous hash plus its own fields. If any earlier entry is
           altered, every later hash stops matching and the badge above turns red. Try it from
-          Settings → Demo controls → Simulate tampering.
+          Every record view, request and change is hash-chained so any unauthorized modification is detected.
         </p>
       </SectionCard>
     </div>

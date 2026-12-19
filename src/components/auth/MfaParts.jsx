@@ -177,7 +177,7 @@ export function PhoneField({ countryCode, onCountryCodeChange, phoneNumber, onPh
       <div className="flex gap-2">
         <DialCodePicker value={countryCode} onChange={onCountryCodeChange} />
         <Input id="mfa-phone" type="tel" autoComplete="tel-national" autoFocus value={phoneNumber} maxLength={15}
-          placeholder="5551234567" aria-invalid={Boolean(message)}
+          placeholder="9876543210" aria-invalid={Boolean(message)}
           onChange={(e) => { onPhoneNumberChange(e.target.value.replace(/\D/g, "")); setTouched(true); }}
           onKeyDown={(e) => { if (e.key === "Enter" && onSubmit) { e.preventDefault(); onSubmit(); } }}
           className={cn("h-10 flex-1", message && "border-destructive focus-visible:ring-destructive")} />

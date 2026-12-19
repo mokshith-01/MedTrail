@@ -3,6 +3,7 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { AlertTriangle, ArrowLeft, KeyRound, Lock, Siren } from "lucide-react";
 import { toast } from "sonner";
 import Logo from "@/components/brand/Logo";
+import LanguageSwitcher from "@/components/common/LanguageSwitcher";
 import { findPatient, startEmergencySession } from "@/lib/api";
 import { verifyCode } from "@/lib/shareCode";
 import { cn } from "@/lib/utils";
@@ -74,22 +75,25 @@ function EmergencyPage() {
       <div className="mx-auto w-full max-w-[560px] px-5 py-8">
         <button
           onClick={() => (step === 1 ? navigate({ to: "/" }) : setStep(step - 1))}
-          className="mb-6 inline-flex items-center gap-1.5 text-[12px] font-medium text-ink-500"
+          className="mb-6 inline-flex items-center gap-1.5 text-[14px] font-medium text-ink-500"
         >
           <ArrowLeft className="h-3.5 w-3.5" /> Back
         </button>
 
-        <div className="flex items-center gap-2">
-          <Logo size={32} />
-          <span className="rounded-full bg-[#FBE7E5] px-2.5 py-1 text-[10.5px] font-bold uppercase tracking-wide text-critical">
-            Emergency
-          </span>
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <Logo size={32} />
+            <span className="rounded-full bg-[#FBE7E5] px-2.5 py-1 text-[14px] font-bold uppercase tracking-wide text-critical">
+              Emergency
+            </span>
+          </div>
+          <LanguageSwitcher compact />
         </div>
 
         <h1 className="mt-6 text-[25px] font-semibold tracking-[-0.01em] text-ink">
           {step === 1 ? "Who is responding?" : step === 2 ? "Which patient?" : "How are you verifying?"}
         </h1>
-        <p className="mt-1.5 text-[13px] leading-relaxed text-ink-500">
+        <p className="mt-1.5 text-[14px] leading-relaxed text-ink-500">
           {step === 1
             ? "Your details are recorded with the access. No login is needed."
             : step === 2
@@ -106,20 +110,20 @@ function EmergencyPage() {
                 { key: "organisation", label: "Organisation", placeholder: "Hyderabad Emergency Services" },
               ].map((f) => (
                 <label key={f.key} className="block">
-                  <span className="text-[11px] font-semibold uppercase tracking-wide text-ink-500">
+                  <span className="text-[14px] font-semibold uppercase tracking-wide text-ink-500">
                     {f.label}
                   </span>
                   <input
                     value={responder[f.key]}
                     onChange={(e) => setResponder({ ...responder, [f.key]: e.target.value })}
                     placeholder={f.placeholder}
-                    className="mt-1.5 w-full rounded-xl border border-border bg-card px-3 py-3 text-[13.5px] outline-none focus:border-teal"
+                    className="mt-1.5 w-full rounded-xl border border-border bg-card px-3 py-3 text-[14px] outline-none focus:border-teal"
                   />
                 </label>
               ))}
               <button
                 onClick={() => setStep(2)}
-                className="w-full rounded-xl bg-teal px-4 py-3 text-[13.5px] font-semibold text-white"
+                className="w-full rounded-xl bg-teal px-4 py-3 text-[14px] font-semibold text-white"
               >
                 Continue
               </button>
@@ -131,19 +135,16 @@ function EmergencyPage() {
               <input
                 value={identifier}
                 onChange={(e) => setIdentifier(e.target.value)}
-                placeholder="MTR-4829-1175 or 98490 11234"
-                className="w-full rounded-xl border border-border bg-card px-3 py-3 text-[13.5px] outline-none focus:border-teal"
+                placeholder="Meditrail ID or mobile number"
+                className="w-full rounded-xl border border-border bg-card px-3.5 py-3 text-[15px] outline-none focus:border-teal"
               />
-              <p className="text-[11.5px] text-ink-500">
-                Demo IDs: MTR-4829-1175 (Ravi Kumar), MTR-3307-4412 (Sita Devi).
-              </p>
-              <p className="rounded-xl bg-aqua-100 px-3.5 py-2.5 text-[12px] leading-relaxed text-teal-900">
+              <p className="rounded-xl bg-aqua-100 px-3.5 py-2.5 text-[14px] leading-relaxed text-teal-900">
                 Have the patient's emergency QR? Scan it or open its link to start emergency access
                 directly.
               </p>
               <button
                 onClick={findPatientStep}
-                className="w-full rounded-xl bg-teal px-4 py-3 text-[13.5px] font-semibold text-white"
+                className="w-full rounded-xl bg-teal px-4 py-3 text-[14px] font-semibold text-white"
               >
                 Find patient
               </button>
@@ -154,7 +155,7 @@ function EmergencyPage() {
             <>
               <div className="surface p-4">
                 <p className="text-[15px] font-semibold text-ink">{patient.name}</p>
-                <p className="text-[12px] text-ink-500">
+                <p className="text-[14px] text-ink-500">
                   {patient.tesseraId} · {patient.bloodGroup || "blood group not recorded"}
                 </p>
               </div>
@@ -168,8 +169,8 @@ function EmergencyPage() {
                   )}
                 >
                   <KeyRound className="h-4 w-4 text-teal" />
-                  <p className="mt-1.5 text-[12.5px] font-semibold text-ink">Patient or family OTP</p>
-                  <p className="text-[11px] text-ink-500">Preferred</p>
+                  <p className="mt-1.5 text-[14px] font-semibold text-ink">Patient or family OTP</p>
+                  <p className="text-[14px] text-ink-500">Preferred</p>
                 </button>
                 <button
                   onClick={() => setMethod("break-glass")}
@@ -179,8 +180,8 @@ function EmergencyPage() {
                   )}
                 >
                   <Lock className="h-4 w-4 text-critical" />
-                  <p className="mt-1.5 text-[12.5px] font-semibold text-ink">Break-glass</p>
-                  <p className="text-[11px] text-ink-500">Patient unreachable</p>
+                  <p className="mt-1.5 text-[14px] font-semibold text-ink">Break-glass</p>
+                  <p className="text-[14px] text-ink-500">Patient unreachable</p>
                 </button>
               </div>
 
@@ -189,22 +190,22 @@ function EmergencyPage() {
                   <input
                     value={code}
                     onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 6))}
-                    placeholder="6-digit code from the family"
-                    className="w-full rounded-xl border border-border bg-card px-3 py-3 text-center text-[17px] tracking-[0.3em] num outline-none focus:border-teal"
+                    placeholder="6-digit code"
+                    className="w-full rounded-xl border border-border bg-card px-3 py-3 text-center text-[18px] tracking-[0.3em] num outline-none focus:border-teal"
                   />
-                  <p className="mt-1.5 text-[11px] text-ink-500">
-                    Demo: 123456 always works, or the live code the patient generated.
+                  <p className="mt-1.5 text-[14px] text-ink-500">
+                    Enter the 6-digit verification code provided by the patient or family.
                   </p>
                 </div>
               ) : (
                 <div className="rounded-xl border border-critical/40 bg-[#FBE7E5] p-3">
-                  <p className="flex items-center gap-1.5 text-[12px] font-bold text-critical">
+                  <p className="flex items-center gap-1.5 text-[14px] font-bold text-critical">
                     <AlertTriangle className="h-3.5 w-3.5" /> Break-glass access is logged and notified
                   </p>
                   <select
                     value={reason}
                     onChange={(e) => setReason(e.target.value)}
-                    className="mt-2 w-full rounded-lg border border-border bg-card px-3 py-2 text-[12.5px] outline-none"
+                    className="mt-2 w-full rounded-lg border border-border bg-card px-3 py-2 text-[14px] outline-none"
                   >
                     {REASONS.map((r) => (
                       <option key={r} value={r}>
@@ -217,10 +218,10 @@ function EmergencyPage() {
                       value={otherReason}
                       onChange={(e) => setOtherReason(e.target.value)}
                       placeholder="Describe the emergency"
-                      className="mt-2 w-full rounded-lg border border-border bg-card px-3 py-2 text-[12.5px] outline-none focus:border-critical"
+                      className="mt-2 w-full rounded-lg border border-border bg-card px-3 py-2 text-[14px] outline-none focus:border-critical"
                     />
                   )}
-                  <label className="mt-2 flex items-start gap-2 text-[11.5px] leading-relaxed text-ink-700">
+                  <label className="mt-2 flex items-start gap-2 text-[14px] leading-relaxed text-ink-700">
                     <input
                       type="checkbox"
                       checked={legal}
@@ -236,17 +237,13 @@ function EmergencyPage() {
               <button
                 onClick={start}
                 disabled={busy}
-                className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-critical px-4 py-3 text-[13.5px] font-semibold text-white disabled:opacity-60"
+                className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-critical px-4 py-3 text-[14px] font-semibold text-white disabled:opacity-60"
               >
                 <Siren className="h-4 w-4" /> {busy ? "Opening…" : "Open emergency profile"}
               </button>
             </>
           )}
         </div>
-
-        <p className="mt-8 text-center text-[11px] text-ink-500">
-          Prototype with fictional data. Not for clinical use.
-        </p>
       </div>
     </div>
   );

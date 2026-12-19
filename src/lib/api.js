@@ -1,42 +1,85 @@
 import { base44 } from "@/api/base44Client";
 import { seedDemoData } from "@/lib/seed";
+import { EXPANDED_HOSPITALS, buildSpecialistsForHospital } from "@/lib/directorySeed";
 import { AccessDenied, assertAccess, evaluateAccess } from "@/lib/accessGuard";
 import { appendAudit } from "@/lib/audit";
+import { clearRevisions, saveRevision } from "@/lib/recordHistory";
 
 const rows = (r) => (Array.isArray(r) ? r : r?.items || []);
 const nowIso = () => new Date().toISOString();
 
-const ALL_ENTITIES = [
-  "AuditEntry",
-  "Notification",
-  "Ticket",
-  "EmergencyAccess",
-  "EmergencyToken",
-  "Consent",
-  "Appointment",
-  "Vaccination",
-  "Prescription",
-  "Medication",
-  "Vital",
-  "LabReport",
-  "Encounter",
-  "Patient",
-  "Doctor",
+export const ALL_ENTITIES = [
   "Hospital",
+  "Doctor",
+  "Patient",
+  "Encounter",
+  "LabReport",
+  "Vital",
+  "Medication",
+  "Prescription",
+  "Vaccination",
+  "Appointment",
+  "Consent",
+  "Ticket",
+  "Notification",
+  "EmergencyToken",
+  "EmergencyAccess",
+  "AuditEntry",
 ];
 
 let seedPromise = null;
+const DIR_VERSION_KEY = "meditrail.directoryVersion";
+const DIR_VERSION = "v2-10h-100d";
+
+async function ensureExpandedDirectory() {
+  if (typeof window !== "undefined" && window.localStorage.getItem(DIR_VERSION_KEY) === DIR_VERSION) {
+    return;
+  }
+  const existingHospitals = rows(await base44.entities.Hospital.list({ sort: "created_date", limit: 500 }));
+  const existingNames = new Set(existingHospitals.map((h) => (h.name || "").trim().toLowerCase()));
+  const missingHospitals = EXPANDED_HOSPITALS.filter(
+    (h) => !existingNames.has(h.name.trim().toLowerCase()),
+  );
+  if (missingHospitals.length) {
+    await base44.entities.Hospital.bulkCreate(missingHospitals);
+  }
+
+  const allHospitals = rows(await base44.entities.Hospital.list({ sort: "created_date", limit: 500 }));
+  const allDoctors = rows(await base44.entities.Doctor.list({ sort: "created_date", limit: 500 }));
+  const toAdd = [];
+  allHospitals.forEach((h, hIdx) => {
+    const countForH = allDoctors.filter((d) => {
+      const ids = Array.isArray(d.hospitalIds) && d.hospitalIds.length ? d.hospitalIds : [d.hospitalId];
+      return ids.includes(h.id);
+    }).length;
+    if (countForH < 10) {
+      toAdd.push(...buildSpecialistsForHospital(h, hIdx, countForH));
+    }
+  });
+  if (toAdd.length) {
+    await base44.entities.Doctor.bulkCreate(toAdd);
+  }
+  if (typeof window !== "undefined") {
+    try {
+      window.localStorage.setItem(DIR_VERSION_KEY, DIR_VERSION);
+    } catch {
+      /* ignore quota */
+    }
+  }
+}
 
 export async function ensureSeeded() {
   const count = await base44.entities.Hospital.count({});
-  if (count > 0) return false;
-  if (!seedPromise) {
-    seedPromise = seedDemoData().finally(() => {
-      seedPromise = null;
-    });
+  if (count === 0) {
+    if (!seedPromise) {
+      seedPromise = seedDemoData().finally(() => {
+        seedPromise = null;
+      });
+    }
+    await seedPromise;
   }
-  await seedPromise;
-  return true;
+  await ensureExpandedDirectory();
+  return count === 0;
 }
 
 export async function resetDemoData() {
@@ -47,22 +90,100 @@ export async function resetDemoData() {
       /* entity may be empty or restricted */
     }
   }
+  if (typeof window !== "undefined") window.localStorage.removeItem(DIR_VERSION_KEY);
+  clearRevisions();
   await seedDemoData();
+  await ensureExpandedDirectory();
+  return true;
+}
+
+export async function clearAllData() {
+  for (const name of ALL_ENTITIES) {
+    try {
+      await base44.entities[name].deleteMany({});
+    } catch {
+      /* entity may be empty or restricted */
+    }
+  }
+  if (typeof window !== "undefined") window.localStorage.setItem(DIR_VERSION_KEY, DIR_VERSION);
+  clearRevisions();
   return true;
 }
 
 /* ----------------------------- reference data ----------------------------- */
 
 export async function getHospitals() {
-  return rows(await base44.entities.Hospital.list({ sort: "created_date", limit: 20 }));
+  return rows(await base44.entities.Hospital.list({ sort: "created_date", limit: 500 }));
+}
+
+export async function createHospital(data) {
+  const departments = Array.isArray(data.departments)
+    ? data.departments
+    : String(data.departments || "")
+        .split(",")
+        .map((d) => d.trim())
+        .filter(Boolean);
+  return base44.entities.Hospital.create({
+    status: "active",
+    type: data.type || "Multispeciality",
+    address: data.address || "",
+    phone: data.phone || "",
+    regNo: data.regNo || "",
+    departments: departments.length ? departments : ["General Medicine"],
+    name: data.name.trim(),
+    city: (data.city || "").trim(),
+  });
+}
+
+export async function updateHospital(id, patch, previousRecord, editorLabel = "User") {
+  if (previousRecord) saveRevision("Hospital", id, previousRecord, editorLabel);
+  const next = { ...patch };
+  if (typeof next.departments === "string") {
+    next.departments = next.departments
+      .split(",")
+      .map((d) => d.trim())
+      .filter(Boolean);
+  }
+  return base44.entities.Hospital.update(id, next);
+}
+
+export async function deleteHospital(id) {
+  return base44.entities.Hospital.delete(id);
+}
+
+/* ---------------------- generic CRUD + revision history ------------------- */
+
+export async function listEntityRecords(entity, limit = 500) {
+  return rows(await base44.entities[entity].list({ sort: "created_date", limit }));
+}
+
+export async function createEntityRecord(entity, data) {
+  return base44.entities[entity].create(data);
+}
+
+export async function updateEntityRecord(entity, id, patch, previousRecord, editorLabel = "User") {
+  let prev = previousRecord;
+  if (!prev) {
+    try {
+      prev = await base44.entities[entity].get(id);
+    } catch {
+      prev = null;
+    }
+  }
+  if (prev) saveRevision(entity, id, prev, editorLabel);
+  return base44.entities[entity].update(id, patch);
+}
+
+export async function deleteEntityRecord(entity, id) {
+  return base44.entities[entity].delete(id);
 }
 
 export async function getDoctors() {
-  return rows(await base44.entities.Doctor.list({ sort: "created_date", limit: 50 }));
+  return rows(await base44.entities.Doctor.list({ sort: "created_date", limit: 500 }));
 }
 
 export async function getPatients() {
-  return rows(await base44.entities.Patient.list({ sort: "created_date", limit: 50 }));
+  return rows(await base44.entities.Patient.list({ sort: "created_date", limit: 200 }));
 }
 
 export async function getPatient(id) {
@@ -109,17 +230,24 @@ export async function getClinicalData(actor, patientId) {
     ? labs
     : labs.filter((l) => l.category !== "imaging");
 
+  const hospFilter = (list) => {
+    if (!access.hospitalIds || !access.hospitalIds.length) return list;
+    return list.filter((item) => !item.hospitalId || access.hospitalIds.includes(item.hospitalId));
+  };
+
   return {
     access,
     patient: access.patient,
     hospitals,
     doctors,
-    encounters,
-    prescriptions,
-    labs: access.categories.includes("labs") ? labsFiltered : labsFiltered.filter((l) => l.category === "imaging"),
+    encounters: hospFilter(encounters),
+    prescriptions: hospFilter(prescriptions),
+    labs: hospFilter(
+      access.categories.includes("labs") ? labsFiltered : labsFiltered.filter((l) => l.category === "imaging"),
+    ),
     vitals,
     medications,
-    vaccinations,
+    vaccinations: hospFilter(vaccinations),
     appointments,
     consents,
   };
@@ -227,15 +355,17 @@ export async function requestConsent({ patientId, doctorId, hospitalId, scope, r
   return consent;
 }
 
-export async function grantConsent({ consent, scope, hours, method = "request" }) {
+export async function grantConsent({ consent, scope, hospitalIds, hours, method = "request" }) {
   const expiresAt = hours ? new Date(Date.now() + hours * 3600 * 1000).toISOString() : null;
-  const updated = await base44.entities.Consent.update(consent.id, {
+  const patch = {
     status: "active",
     scope,
     expiresAt,
     method,
     createdAt: consent.createdAt || nowIso(),
-  });
+  };
+  if (Array.isArray(hospitalIds)) patch.hospitalIds = hospitalIds;
+  const updated = await base44.entities.Consent.update(consent.id, patch);
   await notify({
     userId: consent.doctorId,
     role: "doctor",
@@ -400,6 +530,10 @@ export async function deleteVital(id) {
   return base44.entities.Vital.delete(id);
 }
 
+export async function updateVital(id, patch, prev) {
+  return updateEntityRecord("Vital", id, patch, prev, "Patient");
+}
+
 /* ------------------------------ medications ------------------------------ */
 
 export async function getMedications(patientId) {
@@ -418,8 +552,12 @@ export async function addMedication(data) {
   });
 }
 
-export async function updateMedication(id, patch) {
-  return base44.entities.Medication.update(id, patch);
+export async function updateMedication(id, patch, prev) {
+  return updateEntityRecord("Medication", id, patch, prev, "Patient");
+}
+
+export async function deleteMedication(id) {
+  return base44.entities.Medication.delete(id);
 }
 
 export async function logDose(medication, entry) {
@@ -561,6 +699,30 @@ export async function markReportReviewed(report, doctorName) {
     verified: true,
     reviewedBy: doctorName,
   });
+}
+
+export async function updateLabReport(id, patch, prev) {
+  return updateEntityRecord("LabReport", id, patch, prev, "Patient");
+}
+
+export async function deleteLabReport(id) {
+  return base44.entities.LabReport.delete(id);
+}
+
+export async function deleteAppointment(id) {
+  return base44.entities.Appointment.delete(id);
+}
+
+export async function deleteVaccination(id) {
+  return base44.entities.Vaccination.delete(id);
+}
+
+export async function deletePrescription(id) {
+  return base44.entities.Prescription.delete(id);
+}
+
+export async function deleteEncounter(id) {
+  return base44.entities.Encounter.delete(id);
 }
 
 /* ----------------------------- vaccinations ------------------------------ */

@@ -37,3 +37,28 @@ There is no `index.html`: the HTML document is rendered on the server from `src/
 - **Sign-in and gated pages** are not wired in the starter: `src/components/auth/` holds the pages (login, register, password reset, MCP consent) and a login gate for `src/routes/_authed/`, to add when the app needs them. See **Adding Authentication** in `AGENTS.md`.
 - **AI**: TanStack AI is installed and runs on the Base44 AI gateway, with no API key and usage billed to the app's AI credits. `gatewayModel(context.getBase44())` in `src/lib/ai.server.js` builds the adapter; `AGENTS.md` has a streaming chat example (a server function plus `useChat`).
 - **Caching**: the platform caches only what a route opts into via `headers()` (`Cache-Control: public, s-maxage=…`). Everything else is served fresh.
+
+## Starter Accounts (Phone + OTP)
+
+Do not display these numbers inside the application UI.
+
+| Role | Name | Mobile |
+| --- | --- | --- |
+| Patient | Ravi Kumar | `98490 11234` |
+| Patient | Lakshmi Kumar | `98490 55221` |
+| Patient | Sita Devi | `98490 66190` |
+| Patient | Aarav Kumar | `98490 77812` |
+| Doctor | Dr. Anil Verma | `98490 30001` |
+| Doctor | Dr. Meera Rao | `98490 30002` |
+| Doctor | Dr. K. Srinivas | `98490 30003` |
+| Doctor | Dr. Vikram Menon | `98490 30004` |
+| Doctor | Dr. Farah Siddiqui | `98490 30005` |
+| Doctor | Dr. Rohan Iyer (pending) | `98490 30006` |
+| Doctor | Dr. Priya Nair | `98490 30007` |
+| Doctor | Dr. Suresh Babu | `98490 30008` |
+| Hospital Admin | Golconda General Hospital | `98490 20001` |
+| Hospital Admin | Lakeside Multispeciality Hospital | `98490 20002` |
+| Hospital Admin | Sunrise Children's Clinic | `98490 20003` |
+
+Verification uses a 6-digit OTP checked internally in `src/lib/otp.js`.
+

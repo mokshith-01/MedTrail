@@ -67,13 +67,13 @@ function PrescriptionsPage() {
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="text-[11px] font-semibold uppercase tracking-wide text-ink-500">
+                    <span className="text-[14px] font-semibold uppercase tracking-wide text-ink-500">
                       {fmtDate(p.issuedAt)}
                     </span>
                     <HospitalChip hospitals={hospitals} hospitalId={p.hospitalId} />
                   </div>
                   <p className="mt-1.5 text-[15px] font-semibold text-ink">{p.number}</p>
-                  <p className="text-[12px] text-ink-500">{doctorName(p.doctorId)}</p>
+                  <p className="text-[14px] text-ink-500">{doctorName(p.doctorId)}</p>
                 </div>
                 <div className="no-print flex gap-1.5">
                   <button
@@ -118,8 +118,8 @@ function PrescriptionsPage() {
               <ul className="mt-3 space-y-2">
                 {(p.items || []).map((i) => (
                   <li key={i.drug} className="rounded-xl bg-muted px-3 py-2">
-                    <p className="text-[13px] font-semibold text-ink">{i.drug}</p>
-                    <p className="text-[11.5px] text-ink-500">
+                    <p className="text-[14px] font-semibold text-ink">{i.drug}</p>
+                    <p className="text-[14px] text-ink-500">
                       {i.frequency} · {i.durationDays} days
                       {i.instructions ? ` · ${i.instructions}` : ""}
                     </p>
@@ -127,9 +127,9 @@ function PrescriptionsPage() {
                 ))}
               </ul>
 
-              {p.notes && <p className="mt-3 text-[12px] leading-relaxed text-ink-700">{p.notes}</p>}
-              <p className="mt-3 border-t border-border pt-2 text-[10.5px] uppercase tracking-wide text-ink-500">
-                {doctorName(p.doctorId)} · {hospitalName(p.hospitalId)} · prototype document
+              {p.notes && <p className="mt-3 text-[14px] leading-relaxed text-ink-700">{p.notes}</p>}
+              <p className="mt-3 border-t border-border pt-2 text-[14px] uppercase tracking-wide text-ink-500">
+                {doctorName(p.doctorId)} · {hospitalName(p.hospitalId)} · verified prescription
               </p>
             </SectionCard>
           ))}

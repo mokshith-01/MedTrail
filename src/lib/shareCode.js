@@ -1,3 +1,5 @@
+import { verifyOtpValue } from "@/lib/otp";
+
 const KEY = "meditrail.shareCode";
 
 export function issueCode() {
@@ -26,7 +28,7 @@ export function currentCode() {
 export function verifyCode(input) {
   const live = currentCode();
   if (live && live.code === input) return true;
-  return input === "123456";
+  return verifyOtpValue(input);
 }
 
 export function clearCode() {

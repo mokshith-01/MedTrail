@@ -72,10 +72,18 @@ export async function evaluateAccess(actor, patientId) {
     const live = consents.filter((c) => !c.expiresAt || new Date(c.expiresAt) > new Date());
     if (!live.length) return { allowed: false, categories: [], reason: "no-consent", patient, doctor };
     const set = new Set();
-    live.forEach((c) => (c.scope || []).forEach((s) => set.add(s)));
+    const hospSet = new Set();
+    let allHospitals = false;
+    live.forEach((c) => {
+      (c.scope || []).forEach((s) => set.add(s));
+      const cHosps = Array.isArray(c.hospitalIds) && c.hospitalIds.length ? c.hospitalIds : null;
+      if (!cHosps) allHospitals = true;
+      else cHosps.forEach((hid) => hospSet.add(hid));
+    });
     return {
       allowed: true,
       categories: Array.from(set),
+      hospitalIds: allHospitals ? null : Array.from(hospSet),
       reason: "consent",
       patient,
       doctor,

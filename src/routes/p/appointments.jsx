@@ -7,12 +7,17 @@ import {
   bookAppointment,
   cancelAppointment,
   createConsentFromOtp,
+  createHospital,
+  deleteAppointment,
   getAppointmentsForPatient,
   getBookedSlots,
   getDoctors,
   getHospitals,
   rescheduleAppointment,
 } from "@/lib/api";
+import { useT } from "@/lib/i18n";
+import HospitalMultiSelect from "@/components/common/HospitalMultiSelect";
+import { ConfirmDeleteButton, HospitalFormModal } from "@/components/common/EditHistoryControls";
 import { fmtDate, fmtDateTime, fmtTime } from "@/lib/format";
 import {
   EmptyState,
@@ -38,9 +43,12 @@ for (let h = 9; h < 17; h += 1) {
 
 function AppointmentsPage() {
   const { patient, actor } = usePatient();
+  const t = useT();
   const [appointments, setAppointments] = useState(null);
   const [doctors, setDoctors] = useState([]);
   const [hospitals, setHospitals] = useState([]);
+  const [filterHospitals, setFilterHospitals] = useState([]);
+  const [addHospitalOpen, setAddHospitalOpen] = useState(false);
   const [tab, setTab] = useState("upcoming");
   const [showBook, setShowBook] = useState(false);
   const [hospitalId, setHospitalId] = useState("");
@@ -74,14 +82,26 @@ function AppointmentsPage() {
   }, [doctorId, date]);
 
   const hospitalDoctors = useMemo(
-    () => doctors.filter((d) => d.hospitalId === hospitalId && d.status === "verified"),
+    () =>
+      doctors.filter((d) => {
+        const affiliated = Array.isArray(d.hospitalIds) && d.hospitalIds.length ? d.hospitalIds : [d.hospitalId];
+        return affiliated.includes(hospitalId) && d.status === "verified";
+      }),
     [doctors, hospitalId],
   );
 
-  const upcoming = (appointments || [])
+  const scopedAppointments = useMemo(
+    () =>
+      (appointments || []).filter((a) =>
+        filterHospitals.length ? filterHospitals.includes(a.hospitalId) : true,
+      ),
+    [appointments, filterHospitals],
+  );
+
+  const upcoming = scopedAppointments
     .filter((a) => a.status === "booked" && new Date(a.start) >= new Date(Date.now() - 3600e3))
     .sort((a, b) => new Date(a.start) - new Date(b.start));
-  const past = (appointments || [])
+  const past = scopedAppointments
     .filter((a) => !upcoming.includes(a))
     .sort((a, b) => new Date(b.start) - new Date(a.start));
 
@@ -139,7 +159,7 @@ function AppointmentsPage() {
         actions={
           <button
             onClick={() => setShowBook((v) => !v)}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-teal px-4 py-2.5 text-[13px] font-semibold text-white"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-teal px-4 py-2.5 text-[14px] font-semibold text-white"
           >
             <Plus className="h-4 w-4" /> Book appointment
           </button>
@@ -149,28 +169,24 @@ function AppointmentsPage() {
       {showBook && (
         <SectionCard className="mb-5" title="New appointment" subtitle="Slots already taken are hidden">
           <div className="grid gap-3 sm:grid-cols-2">
-            <select
-              value={hospitalId}
-              onChange={(e) => {
-                setHospitalId(e.target.value);
+            <HospitalMultiSelect
+              hospitals={hospitals}
+              single
+              selectedIds={hospitalId ? [hospitalId] : []}
+              onChange={(ids) => {
+                setHospitalId(ids[0] || "");
                 setDoctorId("");
                 setSlot("");
               }}
-              className="rounded-xl border border-border bg-background px-3 py-2.5 text-[13px] outline-none focus:border-teal"
-            >
-              {hospitals.map((h) => (
-                <option key={h.id} value={h.id}>
-                  {h.name}
-                </option>
-              ))}
-            </select>
+              onAddHospital={() => setAddHospitalOpen(true)}
+            />
             <select
               value={doctorId}
               onChange={(e) => {
                 setDoctorId(e.target.value);
                 setSlot("");
               }}
-              className="rounded-xl border border-border bg-background px-3 py-2.5 text-[13px] outline-none focus:border-teal"
+              className="rounded-xl border border-border bg-background px-3 py-2.5 text-[14px] outline-none focus:border-teal"
             >
               <option value="">Choose a doctor</option>
               {hospitalDoctors.map((d) => (
@@ -187,18 +203,18 @@ function AppointmentsPage() {
                 setDate(e.target.value);
                 setSlot("");
               }}
-              className="rounded-xl border border-border bg-background px-3 py-2.5 text-[13px] outline-none focus:border-teal"
+              className="rounded-xl border border-border bg-background px-3 py-2.5 text-[14px] outline-none focus:border-teal"
             />
             <input
               value={reason}
               onChange={(e) => setReason(e.target.value)}
               placeholder="Reason for visit"
-              className="rounded-xl border border-border bg-background px-3 py-2.5 text-[13px] outline-none focus:border-teal"
+              className="rounded-xl border border-border bg-background px-3 py-2.5 text-[14px] outline-none focus:border-teal"
             />
           </div>
 
           <div className="mt-4">
-            <p className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-ink-500">
+            <p className="mb-2 text-[14px] font-semibold uppercase tracking-wide text-ink-500">
               Available slots
             </p>
             <div className="grid grid-cols-4 gap-2 sm:grid-cols-6">
@@ -211,7 +227,7 @@ function AppointmentsPage() {
                     disabled={taken || !doctorId}
                     onClick={() => setSlot(s)}
                     className={cn(
-                      "rounded-lg border px-2 py-1.5 text-[11.5px] font-medium num transition",
+                      "rounded-lg border px-2 py-1.5 text-[14px] font-medium num transition",
                       slot === s
                         ? "border-teal bg-teal text-white"
                         : taken
@@ -226,7 +242,7 @@ function AppointmentsPage() {
             </div>
           </div>
 
-          <label className="mt-4 flex items-start gap-2 rounded-xl bg-teal-50 px-3 py-2.5 text-[12px] text-teal-900">
+          <label className="mt-4 flex items-start gap-2 rounded-xl bg-teal-50 px-3 py-2.5 text-[14px] text-teal-900">
             <input
               type="checkbox"
               checked={share}
@@ -243,19 +259,28 @@ function AppointmentsPage() {
             <button
               onClick={book}
               disabled={busy}
-              className="rounded-xl bg-teal px-4 py-2.5 text-[13px] font-semibold text-white disabled:opacity-60"
+              className="rounded-xl bg-teal px-4 py-2.5 text-[14px] font-semibold text-white disabled:opacity-60"
             >
               {busy ? "Booking…" : "Confirm booking"}
             </button>
             <button
               onClick={() => setShowBook(false)}
-              className="rounded-xl border border-border px-4 py-2.5 text-[13px] font-semibold text-ink-700"
+              className="rounded-xl border border-border px-4 py-2.5 text-[14px] font-semibold text-ink-700"
             >
               Cancel
             </button>
           </div>
         </SectionCard>
       )}
+
+      <div className="mb-4">
+        <HospitalMultiSelect
+          hospitals={hospitals}
+          selectedIds={filterHospitals}
+          onChange={setFilterHospitals}
+          onAddHospital={() => setAddHospitalOpen(true)}
+        />
+      </div>
 
       <div className="mb-4 flex gap-1 rounded-full border border-border bg-card p-1">
         {[
@@ -266,7 +291,7 @@ function AppointmentsPage() {
             key={t.id}
             onClick={() => setTab(t.id)}
             className={cn(
-              "flex-1 rounded-full px-3 py-2 text-[12.5px] font-semibold transition",
+              "flex-1 rounded-full px-3 py-2 text-[14px] font-semibold transition",
               tab === t.id ? "bg-teal text-white" : "text-ink-500",
             )}
           >
@@ -288,26 +313,26 @@ function AppointmentsPage() {
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="text-[11px] font-semibold uppercase tracking-wide text-ink-500">
+                    <span className="text-[14px] font-semibold uppercase tracking-wide text-ink-500">
                       {fmtDate(a.start)}
                     </span>
                     <StatusPill status={a.status} />
                     {a.rescheduledFrom && <Pill tone="orange">Rescheduled</Pill>}
                   </div>
                   <p className="mt-1.5 text-[14.5px] font-semibold text-ink">{doctorName(a.doctorId)}</p>
-                  <p className="mt-0.5 flex items-center gap-1.5 text-[12.5px] text-ink-500">
+                  <p className="mt-0.5 flex items-center gap-1.5 text-[14px] text-ink-500">
                     <Clock className="h-3.5 w-3.5" /> {fmtTime(a.start)} · {a.reason || "Consultation"}
                   </p>
                   <div className="mt-1.5">
                     <HospitalChip hospitals={hospitals} hospitalId={a.hospitalId} />
                   </div>
                   {a.rescheduledFrom && (
-                    <p className="mt-1.5 text-[11px] text-ink-500">
+                    <p className="mt-1.5 text-[14px] text-ink-500">
                       Moved from {fmtDateTime(a.rescheduledFrom)}
                     </p>
                   )}
                   {a.cancelReason && (
-                    <p className="mt-1.5 text-[11px] text-critical">Cancelled: {a.cancelReason}</p>
+                    <p className="mt-1.5 text-[14px] text-critical">Cancelled: {a.cancelReason}</p>
                   )}
                 </div>
 
@@ -315,23 +340,31 @@ function AppointmentsPage() {
                   <div className="flex gap-2">
                     <button
                       onClick={() => setRescheduleId(rescheduleId === a.id ? null : a.id)}
-                      className="inline-flex items-center gap-1 rounded-lg border border-border px-2.5 py-1.5 text-[11.5px] font-semibold text-ink-700"
+                      className="inline-flex items-center gap-1 rounded-lg border border-border px-2.5 py-1.5 text-[14px] font-semibold text-ink-700"
                     >
                       <RefreshCw className="h-3 w-3" /> Move
                     </button>
                     <button
                       onClick={() => setCancelId(cancelId === a.id ? null : a.id)}
-                      className="inline-flex items-center gap-1 rounded-lg border border-border px-2.5 py-1.5 text-[11.5px] font-semibold text-critical"
+                      className="inline-flex items-center gap-1 rounded-lg border border-border px-2.5 py-1.5 text-[14px] font-semibold text-critical"
                     >
-                      <X className="h-3 w-3" /> Cancel
+                      <X className="h-4 w-4" /> Cancel
                     </button>
                   </div>
                 )}
+                <ConfirmDeleteButton
+                  iconOnly
+                  onConfirm={async () => {
+                    await deleteAppointment(a.id);
+                    await load();
+                    toast.success(t("common_deleted"));
+                  }}
+                />
               </div>
 
               {rescheduleId === a.id && (
                 <div className="mt-3 rounded-xl bg-muted p-3">
-                  <p className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-ink-500">
+                  <p className="mb-2 text-[14px] font-semibold uppercase tracking-wide text-ink-500">
                     Pick a new slot for {fmtDate(a.start)}
                   </p>
                   <div className="grid grid-cols-4 gap-2 sm:grid-cols-6">
@@ -347,7 +380,7 @@ function AppointmentsPage() {
                           setRescheduleId(null);
                           toast.success("Appointment moved");
                         }}
-                        className="rounded-lg border border-border bg-card px-2 py-1.5 text-[11.5px] num"
+                        className="rounded-lg border border-border bg-card px-2 py-1.5 text-[14px] num"
                       >
                         {s}
                       </button>
@@ -362,7 +395,7 @@ function AppointmentsPage() {
                     value={cancelReason}
                     onChange={(e) => setCancelReason(e.target.value)}
                     placeholder="Reason for cancelling"
-                    className="w-full rounded-lg border border-border bg-card px-3 py-2 text-[12.5px] outline-none focus:border-teal"
+                    className="w-full rounded-lg border border-border bg-card px-3 py-2 text-[14px] outline-none focus:border-teal"
                   />
                   <div className="mt-2 flex gap-2">
                     <button
@@ -373,13 +406,13 @@ function AppointmentsPage() {
                         setCancelReason("");
                         toast.success("Appointment cancelled");
                       }}
-                      className="rounded-lg bg-critical px-3 py-1.5 text-[11.5px] font-semibold text-white"
+                      className="rounded-lg bg-critical px-3 py-1.5 text-[14px] font-semibold text-white"
                     >
                       Confirm cancellation
                     </button>
                     <button
                       onClick={() => setCancelId(null)}
-                      className="rounded-lg border border-border px-3 py-1.5 text-[11.5px] font-semibold text-ink-700"
+                      className="rounded-lg border border-border px-3 py-1.5 text-[14px] font-semibold text-ink-700"
                     >
                       Keep it
                     </button>
@@ -390,6 +423,16 @@ function AppointmentsPage() {
           ))}
         </div>
       )}
+      <HospitalFormModal
+        open={addHospitalOpen}
+        onClose={() => setAddHospitalOpen(false)}
+        onSave={async (payload) => {
+          const created = await createHospital(payload);
+          setHospitals((prev) => [...prev, created]);
+          setHospitalId(created.id);
+          toast.success(t("hospital_added"));
+        }}
+      />
       <span className="hidden">{actor.label}</span>
     </div>
   );

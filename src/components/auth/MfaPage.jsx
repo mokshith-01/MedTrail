@@ -152,7 +152,7 @@ function ConfirmIdentity({ returnTo, onChallenge, initialError }) {
               {codeSent ? (
                 <div className="space-y-2 session-record-block">
                   <Label htmlFor="mfa-email-code">Code from your email</Label>
-                  <Input id="mfa-email-code" inputMode="numeric" autoComplete="one-time-code" maxLength={6} placeholder="123456" value={code}
+                  <Input id="mfa-email-code" inputMode="numeric" autoComplete="one-time-code" maxLength={6} placeholder="••••••" value={code}
                     onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))} className="h-12" required />
                 </div>
               ) : withPassword && (

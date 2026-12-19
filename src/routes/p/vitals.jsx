@@ -126,7 +126,7 @@ function VitalsPage() {
               key={t.id}
               onClick={() => setType(t.id)}
               className={cn(
-                "inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-[12.5px] font-semibold transition",
+                "inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-[14px] font-semibold transition",
                 type === t.id ? "border-teal bg-teal text-white" : "border-border text-ink-700",
               )}
             >
@@ -143,14 +143,14 @@ function VitalsPage() {
                 onChange={(e) => setForm({ ...form, systolic: e.target.value })}
                 inputMode="numeric"
                 placeholder="Systolic (top)"
-                className="rounded-xl border border-border bg-background px-3 py-2.5 text-[13px] num outline-none focus:border-teal"
+                className="rounded-xl border border-border bg-background px-3 py-2.5 text-[14px] num outline-none focus:border-teal"
               />
               <input
                 value={form.diastolic}
                 onChange={(e) => setForm({ ...form, diastolic: e.target.value })}
                 inputMode="numeric"
                 placeholder="Diastolic (bottom)"
-                className="rounded-xl border border-border bg-background px-3 py-2.5 text-[13px] num outline-none focus:border-teal"
+                className="rounded-xl border border-border bg-background px-3 py-2.5 text-[14px] num outline-none focus:border-teal"
               />
             </>
           ) : (
@@ -160,13 +160,13 @@ function VitalsPage() {
                 onChange={(e) => setForm({ ...form, value: e.target.value })}
                 inputMode="decimal"
                 placeholder={type === "glucose" ? "mg/dL" : type === "weight" ? "kg" : "bpm"}
-                className="rounded-xl border border-border bg-background px-3 py-2.5 text-[13px] num outline-none focus:border-teal"
+                className="rounded-xl border border-border bg-background px-3 py-2.5 text-[14px] num outline-none focus:border-teal"
               />
               {type === "glucose" && (
                 <select
                   value={form.context}
                   onChange={(e) => setForm({ ...form, context: e.target.value })}
-                  className="rounded-xl border border-border bg-background px-3 py-2.5 text-[13px] outline-none focus:border-teal"
+                  className="rounded-xl border border-border bg-background px-3 py-2.5 text-[14px] outline-none focus:border-teal"
                 >
                   <option value="fasting">Fasting</option>
                   <option value="post-meal">Post-meal</option>
@@ -179,19 +179,19 @@ function VitalsPage() {
             value={form.note}
             onChange={(e) => setForm({ ...form, note: e.target.value })}
             placeholder="Note (optional)"
-            className="rounded-xl border border-border bg-background px-3 py-2.5 text-[13px] outline-none focus:border-teal"
+            className="rounded-xl border border-border bg-background px-3 py-2.5 text-[14px] outline-none focus:border-teal"
           />
           <button
             onClick={save}
             disabled={saving}
-            className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-teal px-4 py-2.5 text-[13px] font-semibold text-white disabled:opacity-60"
+            className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-teal px-4 py-2.5 text-[14px] font-semibold text-white disabled:opacity-60"
           >
             <Plus className="h-4 w-4" /> {saving ? "Saving…" : "Add reading"}
           </button>
         </div>
 
         {weekSys && prevSys && (
-          <p className="mt-3 rounded-xl bg-muted px-3 py-2 text-[12px] text-ink-700">
+          <p className="mt-3 rounded-xl bg-muted px-3 py-2 text-[14px] text-ink-700">
             BP average this week <span className="font-semibold num">{weekSys}</span>
             {avg(bpWeek, "diastolic") ? `/${avg(bpWeek, "diastolic")}` : ""} — {weekSys > prevSys ? "higher" : "lower"} than last week ({prevSys}).
           </p>
@@ -204,7 +204,7 @@ function VitalsPage() {
             key={r.days}
             onClick={() => setRange(r.days)}
             className={cn(
-              "flex-1 rounded-full px-3 py-1.5 text-[12px] font-semibold transition",
+              "flex-1 rounded-full px-3 py-1.5 text-[14px] font-semibold transition",
               range === r.days ? "bg-teal text-white" : "text-ink-500",
             )}
           >
@@ -263,9 +263,9 @@ function VitalsPage() {
           <EmptyState icon={Activity} title="No readings in this range" body="Add a reading above, or switch the range." />
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full text-[12.5px]">
+            <table className="w-full text-[14px]">
               <thead>
-                <tr className="text-left text-[11px] uppercase tracking-wide text-ink-500">
+                <tr className="text-left text-[14px] uppercase tracking-wide text-ink-500">
                   <th className="py-2 pr-3">When</th>
                   <th className="py-2 pr-3">Type</th>
                   <th className="py-2 pr-3">Reading</th>
@@ -315,17 +315,17 @@ function ChartCard({ title, unit, domain, band, data, children }) {
   return (
     <div className="surface p-4">
       <div className="mb-2 flex items-baseline justify-between">
-        <h3 className="text-[13px] font-semibold text-ink">{title}</h3>
-        <span className="text-[11px] text-ink-500">{unit}</span>
+        <h3 className="text-[14px] font-semibold text-ink">{title}</h3>
+        <span className="text-[14px] text-ink-500">{unit}</span>
       </div>
       <div className="h-[170px]">
         <ResponsiveContainer width="100%" height="100%">
           <LineChart data={data} margin={{ top: 6, right: 8, left: -18, bottom: 0 }}>
             <CartesianGrid stroke="#D8E3E2" strokeDasharray="3 3" vertical={false} />
             {band && <ReferenceArea y1={band[0]} y2={band[1]} fill="#43C5C2" fillOpacity={0.12} />}
-            <XAxis dataKey="label" tick={{ fontSize: 10, fill: "#5B6464" }} tickLine={false} axisLine={false} />
-            <YAxis tick={{ fontSize: 10, fill: "#5B6464" }} tickLine={false} axisLine={false} domain={domain} />
-            <Tooltip contentStyle={{ borderRadius: 12, border: "1px solid #D8E3E2", fontSize: 12 }} />
+            <XAxis dataKey="label" tick={{ fontSize: 14, fill: "#5B6464" }} tickLine={false} axisLine={false} />
+            <YAxis tick={{ fontSize: 14, fill: "#5B6464" }} tickLine={false} axisLine={false} domain={domain} />
+            <Tooltip contentStyle={{ borderRadius: 12, border: "1px solid #D8E3E2", fontSize: 14 }} />
             {children}
           </LineChart>
         </ResponsiveContainer>

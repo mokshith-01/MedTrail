@@ -92,7 +92,7 @@ function DoctorHome() {
       {doctor.status !== "verified" && (
         <div className="mb-5 flex items-start gap-2.5 rounded-2xl border border-[#F3CFCB] bg-[#FBE7E5] px-4 py-3">
           <AlertTriangle className="mt-0.5 h-4 w-4 text-critical" />
-          <p className="text-[12.5px] leading-relaxed text-ink-700">
+          <p className="text-[14px] leading-relaxed text-ink-700">
             <span className="font-semibold text-critical">
               Your verification is {doctor.status}.
             </span>{" "}
@@ -104,19 +104,19 @@ function DoctorHome() {
 
       <div className="mb-5 grid gap-3 sm:grid-cols-3">
         <div className="surface p-4">
-          <p className="text-[11px] font-semibold uppercase tracking-wide text-ink-500">Today</p>
+          <p className="text-[14px] font-semibold uppercase tracking-wide text-ink-500">Today</p>
           <p className="mt-1.5 text-[24px] font-semibold num text-teal">{todayAppts.length}</p>
-          <p className="text-[11px] text-ink-500">appointments</p>
+          <p className="text-[14px] text-ink-500">appointments</p>
         </div>
         <div className="surface p-4">
-          <p className="text-[11px] font-semibold uppercase tracking-wide text-ink-500">Consented patients</p>
+          <p className="text-[14px] font-semibold uppercase tracking-wide text-ink-500">Consented patients</p>
           <p className="mt-1.5 text-[24px] font-semibold num text-teal">{patients.length}</p>
-          <p className="text-[11px] text-ink-500">active consents</p>
+          <p className="text-[14px] text-ink-500">active consents</p>
         </div>
         <div className="surface p-4">
-          <p className="text-[11px] font-semibold uppercase tracking-wide text-ink-500">Pending requests</p>
+          <p className="text-[14px] font-semibold uppercase tracking-wide text-ink-500">Pending requests</p>
           <p className="mt-1.5 text-[24px] font-semibold num text-ink">{pending.length}</p>
-          <p className="text-[11px] text-ink-500">waiting for the patient</p>
+          <p className="text-[14px] text-ink-500">waiting for the patient</p>
         </div>
       </div>
 
@@ -126,14 +126,14 @@ function DoctorHome() {
             {alerts.slice(0, 4).map((a, i) => (
               <li key={i} className="flex flex-wrap items-center gap-2 rounded-xl bg-[#FBE7E5] px-3 py-2">
                 <AlertTriangle className="h-3.5 w-3.5 text-critical" />
-                <span className="text-[12.5px] font-semibold text-critical">{a.test.name} {a.test.value} {a.test.unit}</span>
-                <span className="text-[12px] text-ink-700">
+                <span className="text-[14px] font-semibold text-critical">{a.test.name} {a.test.value} {a.test.unit}</span>
+                <span className="text-[14px] text-ink-700">
                   · {a.patient.name} · {a.report.title}
                 </span>
                 <Link
                   to="/d/patient/$id"
                   params={{ id: a.patient.id }}
-                  className="ml-auto text-[11.5px] font-semibold text-teal"
+                  className="ml-auto text-[14px] font-semibold text-teal"
                 >
                   Open
                 </Link>
@@ -151,19 +151,19 @@ function DoctorHome() {
             <ul className="space-y-2">
               {todayAppts.map((a) => (
                 <li key={a.id} className="flex flex-wrap items-center gap-3 rounded-xl border border-border px-3 py-2.5">
-                  <span className="flex items-center gap-1 text-[12px] font-semibold num text-ink-500">
+                  <span className="flex items-center gap-1 text-[14px] font-semibold num text-ink-500">
                     <Clock className="h-3.5 w-3.5" /> {fmtTime(a.start)}
                   </span>
                   <div className="min-w-0 flex-1">
-                    <p className="text-[13px] font-semibold text-ink">{patientName(a.patientId)}</p>
-                    <p className="text-[11.5px] text-ink-500">{a.reason || "Consultation"}</p>
+                    <p className="text-[14px] font-semibold text-ink">{patientName(a.patientId)}</p>
+                    <p className="text-[14px] text-ink-500">{a.reason || "Consultation"}</p>
                   </div>
                   <StatusPill status={a.status} />
                   <Link
                     to="/d/consult/$patientId"
                     params={{ patientId: a.patientId }}
                     search={{ appointmentId: a.id }}
-                    className="rounded-lg bg-teal px-2.5 py-1.5 text-[11.5px] font-semibold text-white"
+                    className="rounded-lg bg-teal px-2.5 py-1.5 text-[14px] font-semibold text-white"
                   >
                     Start
                   </Link>
@@ -181,8 +181,8 @@ function DoctorHome() {
               {patients.map((p) => (
                 <li key={p.id} className="flex items-center justify-between gap-2 py-2.5">
                   <div>
-                    <p className="text-[13px] font-semibold text-ink">{p.name}</p>
-                    <p className="text-[11px] text-ink-500">
+                    <p className="text-[14px] font-semibold text-ink">{p.name}</p>
+                    <p className="text-[14px] text-ink-500">
                       {p.tesseraId} ·{" "}
                       {p.consent?.expiresAt
                         ? `${Math.max(0, Math.round((new Date(p.consent.expiresAt) - Date.now()) / 3600000))} h left`
@@ -192,7 +192,7 @@ function DoctorHome() {
                   <Link
                     to="/d/patient/$id"
                     params={{ id: p.id }}
-                    className="inline-flex items-center gap-1 text-[11.5px] font-semibold text-teal"
+                    className="inline-flex items-center gap-1 text-[14px] font-semibold text-teal"
                   >
                     Open <ArrowRight className="h-3 w-3" />
                   </Link>
@@ -209,8 +209,8 @@ function DoctorHome() {
             {pending.map((c) => (
               <li key={c.id} className="flex items-center justify-between gap-2 rounded-xl bg-muted px-3 py-2">
                 <div>
-                  <p className="text-[12.5px] font-medium text-ink">{patientName(c.patientId)}</p>
-                  <p className="text-[11px] text-ink-500">{c.reason}</p>
+                  <p className="text-[14px] font-medium text-ink">{patientName(c.patientId)}</p>
+                  <p className="text-[14px] text-ink-500">{c.reason}</p>
                 </div>
                 <Pill tone="orange">
                   <ShieldCheck className="h-3 w-3" /> requested

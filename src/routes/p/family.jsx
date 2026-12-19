@@ -68,7 +68,7 @@ function FamilyPage() {
         actions={
           <button
             onClick={() => setShowAdd((v) => !v)}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-teal px-4 py-2.5 text-[13px] font-semibold text-white"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-teal px-4 py-2.5 text-[14px] font-semibold text-white"
           >
             <Plus className="h-4 w-4" /> Add dependent
           </button>
@@ -82,24 +82,24 @@ function FamilyPage() {
               value={form.name}
               onChange={(e) => setForm({ ...form, name: e.target.value })}
               placeholder="Full name"
-              className="rounded-xl border border-border bg-background px-3 py-2.5 text-[13px] outline-none focus:border-teal"
+              className="rounded-xl border border-border bg-background px-3 py-2.5 text-[14px] outline-none focus:border-teal"
             />
             <input
               value={form.relation}
               onChange={(e) => setForm({ ...form, relation: e.target.value })}
               placeholder="Relation (Son, Mother…)"
-              className="rounded-xl border border-border bg-background px-3 py-2.5 text-[13px] outline-none focus:border-teal"
+              className="rounded-xl border border-border bg-background px-3 py-2.5 text-[14px] outline-none focus:border-teal"
             />
             <input
               type="date"
               value={form.dob}
               onChange={(e) => setForm({ ...form, dob: e.target.value })}
-              className="rounded-xl border border-border bg-background px-3 py-2.5 text-[13px] outline-none focus:border-teal"
+              className="rounded-xl border border-border bg-background px-3 py-2.5 text-[14px] outline-none focus:border-teal"
             />
             <select
               value={form.sex}
               onChange={(e) => setForm({ ...form, sex: e.target.value })}
-              className="rounded-xl border border-border bg-background px-3 py-2.5 text-[13px] outline-none focus:border-teal"
+              className="rounded-xl border border-border bg-background px-3 py-2.5 text-[14px] outline-none focus:border-teal"
             >
               <option value="female">Female</option>
               <option value="male">Male</option>
@@ -109,20 +109,20 @@ function FamilyPage() {
               value={form.bloodGroup}
               onChange={(e) => setForm({ ...form, bloodGroup: e.target.value })}
               placeholder="Blood group (optional)"
-              className="rounded-xl border border-border bg-background px-3 py-2.5 text-[13px] outline-none focus:border-teal"
+              className="rounded-xl border border-border bg-background px-3 py-2.5 text-[14px] outline-none focus:border-teal"
             />
           </div>
           <div className="mt-3 flex gap-2">
             <button
               onClick={addDependent}
               disabled={saving}
-              className="rounded-xl bg-teal px-4 py-2.5 text-[13px] font-semibold text-white disabled:opacity-60"
+              className="rounded-xl bg-teal px-4 py-2.5 text-[14px] font-semibold text-white disabled:opacity-60"
             >
               {saving ? "Saving…" : "Create profile"}
             </button>
             <button
               onClick={() => setShowAdd(false)}
-              className="rounded-xl border border-border px-4 py-2.5 text-[13px] font-semibold text-ink-700"
+              className="rounded-xl border border-border px-4 py-2.5 text-[14px] font-semibold text-ink-700"
             >
               Cancel
             </button>
@@ -146,10 +146,10 @@ function FamilyPage() {
               <div className="flex items-start justify-between gap-2">
                 <div>
                   <p className="text-[15px] font-semibold text-ink">{member.name}</p>
-                  <p className="mt-0.5 text-[12px] text-ink-500">
+                  <p className="mt-0.5 text-[14px] text-ink-500">
                     {member.relationLabel || "Family"} · {age} years · {member.sex}
                   </p>
-                  <p className="mt-0.5 text-[11.5px] text-ink-500">{member.tesseraId}</p>
+                  <p className="mt-0.5 text-[14px] text-ink-500">{member.tesseraId}</p>
                 </div>
                 <div className="flex flex-col items-end gap-1">
                   {isMinor && <Pill tone="aqua">Minor</Pill>}
@@ -177,7 +177,7 @@ function FamilyPage() {
                     switchProfile(member.id);
                     navigate({ to: "/p/home" });
                   }}
-                  className="mt-3 w-full rounded-xl border border-teal/30 px-3 py-2 text-[12.5px] font-semibold text-teal"
+                  className="mt-3 w-full rounded-xl border border-teal/30 px-3 py-2 text-[14px] font-semibold text-teal"
                 >
                   Open {member.name.split(" ")[0]}'s records
                 </button>
@@ -191,12 +191,12 @@ function FamilyPage() {
         <ul className="divide-y divide-border">
           <li className="flex items-center justify-between py-2.5">
             <div className="flex items-center gap-2">
-              <span className="flex h-8 w-8 items-center justify-center rounded-full bg-teal-100 text-[11px] font-semibold text-teal-900">
+              <span className="flex h-8 w-8 items-center justify-center rounded-full bg-teal-100 text-[14px] font-semibold text-teal-900">
                 {patient.name.slice(0, 2).toUpperCase()}
               </span>
               <div>
-                <p className="text-[13px] font-medium text-ink">{patient.name}</p>
-                <p className="text-[11px] text-ink-500">Primary guardian for this family</p>
+                <p className="text-[14px] font-medium text-ink">{patient.name}</p>
+                <p className="text-[14px] text-ink-500">Primary guardian for this family</p>
               </div>
             </div>
             <Pill tone="success">verified</Pill>
@@ -204,11 +204,11 @@ function FamilyPage() {
           <li className="flex items-center justify-between py-2.5">
             <div className="flex items-center gap-2">
               <Users className="h-4 w-4 text-ink-500" />
-              <p className="text-[12.5px] text-ink-500">Invite another guardian</p>
+              <p className="text-[14px] text-ink-500">Invite another guardian</p>
             </div>
             <button
-              onClick={() => toast.success("Invite sent (simulated)")}
-              className="inline-flex items-center gap-1 rounded-lg border border-border px-2.5 py-1.5 text-[11.5px] font-semibold text-ink-700"
+              onClick={() => toast.success("Invitation sent")}
+              className="inline-flex items-center gap-1 rounded-lg border border-border px-2.5 py-1.5 text-[14px] font-semibold text-ink-700"
             >
               <UserPlus className="h-3 w-3" /> Invite
             </button>

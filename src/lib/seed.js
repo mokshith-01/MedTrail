@@ -55,6 +55,9 @@ export async function seedDemoData() {
     {
       name: "Golconda General Hospital",
       city: "Hyderabad",
+      address: "Road No. 12, Banjara Hills, Hyderabad",
+      phone: "98490 20001",
+      type: "Multispeciality",
       regNo: "TS/HYD/REG-2291",
       departments: [
         "General Medicine",
@@ -69,6 +72,9 @@ export async function seedDemoData() {
     {
       name: "Lakeside Multispeciality Hospital",
       city: "Hyderabad",
+      address: "Necklace Road, Tank Bund, Hyderabad",
+      phone: "98490 20002",
+      type: "Multispeciality",
       regNo: "TS/HYD/REG-3104",
       departments: ["Cardiology", "General Medicine", "Emergency", "Radiology", "Pathology"],
       status: "active",
@@ -76,6 +82,9 @@ export async function seedDemoData() {
     {
       name: "Sunrise Children's Clinic",
       city: "Hyderabad",
+      address: "Jubilee Hills Check Post, Hyderabad",
+      phone: "98490 20003",
+      type: "Clinic",
       regNo: "TS/HYD/REG-4477",
       departments: ["Paediatrics", "General Medicine", "Pathology"],
       status: "active",
@@ -85,7 +94,9 @@ export async function seedDemoData() {
   const doctors = await base44.entities.Doctor.bulkCreate([
     {
       name: "Dr. Anil Verma",
+      phone: "98490 30001",
       hospitalId: gol.id,
+      hospitalIds: [gol.id],
       department: "General Medicine",
       qualifications: ["MBBS", "MD (General Medicine)"],
       medicalRegNo: "TSMC/41235",
@@ -98,7 +109,9 @@ export async function seedDemoData() {
     },
     {
       name: "Dr. Meera Rao",
+      phone: "98490 30002",
       hospitalId: gol.id,
+      hospitalIds: [gol.id],
       department: "Endocrinology",
       qualifications: ["MBBS", "MD", "DM (Endocrinology)"],
       medicalRegNo: "TSMC/39887",
@@ -111,7 +124,9 @@ export async function seedDemoData() {
     },
     {
       name: "Dr. K. Srinivas",
+      phone: "98490 30003",
       hospitalId: gol.id,
+      hospitalIds: [gol.id],
       department: "Radiology",
       qualifications: ["MBBS", "MD (Radiodiagnosis)"],
       medicalRegNo: "TSMC/30112",
@@ -124,7 +139,9 @@ export async function seedDemoData() {
     },
     {
       name: "Dr. Vikram Menon",
+      phone: "98490 30004",
       hospitalId: lak.id,
+      hospitalIds: [lak.id, gol.id],
       department: "Cardiology",
       qualifications: ["MBBS", "MD", "DM (Cardiology)"],
       medicalRegNo: "TSMC/52114",
@@ -137,7 +154,9 @@ export async function seedDemoData() {
     },
     {
       name: "Dr. Farah Siddiqui",
+      phone: "98490 30005",
       hospitalId: lak.id,
+      hospitalIds: [lak.id],
       department: "General Medicine",
       qualifications: ["MBBS", "MD (General Medicine)"],
       medicalRegNo: "TSMC/48902",
@@ -150,21 +169,25 @@ export async function seedDemoData() {
     },
     {
       name: "Dr. Rohan Iyer",
+      phone: "98490 30006",
       hospitalId: lak.id,
+      hospitalIds: [lak.id],
       department: "Cardiology",
       qualifications: ["MBBS", "MD (General Medicine)"],
       medicalRegNo: "TSMC/60431",
       council: "Telangana State Medical Council",
       languages: ["English", "Tamil"],
       experienceYears: 4,
-      bio: "Recently joined; cardiology fellowship in progress.",
+      bio: "Cardiology specialist focusing on preventive heart care.",
       availability: "Tue, Thu, 10:00–14:00",
       status: "pending",
       statusReason: "Awaiting council registration verification.",
     },
     {
       name: "Dr. Priya Nair",
+      phone: "98490 30007",
       hospitalId: sun.id,
+      hospitalIds: [sun.id],
       department: "Paediatrics",
       qualifications: ["MBBS", "MD (Paediatrics)"],
       medicalRegNo: "TSMC/35670",
@@ -177,7 +200,9 @@ export async function seedDemoData() {
     },
     {
       name: "Dr. Suresh Babu",
+      phone: "98490 30008",
       hospitalId: sun.id,
+      hospitalIds: [sun.id],
       department: "Paediatrics",
       qualifications: ["MBBS", "DCH"],
       medicalRegNo: "TSMC/28456",

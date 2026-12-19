@@ -86,7 +86,7 @@ function HomePage() {
         actions={
           <Link
             to="/p/summary"
-            className="inline-flex items-center gap-2 rounded-xl bg-orange px-4 py-2.5 text-[13px] font-semibold text-ink transition hover:brightness-95"
+            className="inline-flex items-center gap-2 rounded-xl bg-orange px-4 py-2.5 text-[14px] font-semibold text-ink transition hover:brightness-95"
           >
             <FileText className="h-4 w-4" /> One-page summary
           </Link>
@@ -100,7 +100,7 @@ function HomePage() {
               key={member.id}
               onClick={() => switchProfile(member.id)}
               className={cn(
-                "flex shrink-0 items-center gap-2 rounded-full border px-3 py-1.5 text-[12px] font-medium transition",
+                "flex shrink-0 items-center gap-2 rounded-full border px-3 py-1.5 text-[14px] font-medium transition",
                 member.id === patient.id
                   ? "border-teal bg-teal text-white"
                   : "border-border bg-card text-ink-700 hover:border-teal/40",
@@ -108,7 +108,7 @@ function HomePage() {
             >
               <span
                 className={cn(
-                  "flex h-5 w-5 items-center justify-center rounded-full text-[9px] font-bold",
+                  "flex h-5 w-5 items-center justify-center rounded-full text-[14px] font-bold",
                   member.id === patient.id ? "bg-white/20 text-white" : "bg-teal-50 text-teal",
                 )}
               >
@@ -123,9 +123,9 @@ function HomePage() {
       {(patient.allergies || []).length > 0 && (
         <div className="mb-5 flex flex-wrap items-center gap-2 rounded-2xl border border-[#F3CFCB] bg-[#FBE7E5] px-4 py-3">
           <AlertTriangle className="h-4 w-4 text-critical" />
-          <span className="text-[12px] font-semibold text-critical">Allergies:</span>
+          <span className="text-[14px] font-semibold text-critical">Allergies:</span>
           {(patient.allergies || []).map((a) => (
-            <span key={a.substance} className="text-[12px] text-ink-700">
+            <span key={a.substance} className="text-[14px] text-ink-700">
               {a.substance} ({a.severity})
             </span>
           ))}
@@ -138,7 +138,7 @@ function HomePage() {
           className="mb-5 flex items-center gap-3 rounded-2xl border border-orange/40 bg-orange-100 px-4 py-3.5 transition hover:brightness-[0.98]"
         >
           <Share2 className="h-4 w-4 text-ink" />
-          <span className="flex-1 text-[13px] font-semibold text-ink">
+          <span className="flex-1 text-[14px] font-semibold text-ink">
             {pendingConsents.length} consent request{pendingConsents.length > 1 ? "s" : ""} waiting for you
           </span>
           <ArrowRight className="h-4 w-4 text-ink" />
@@ -150,13 +150,13 @@ function HomePage() {
           title="Medicines today"
           subtitle={upcomingDoses.length ? "Tap to record what you took" : "Nothing due right now"}
           action={
-            <Link to="/p/medications" className="text-[12px] font-semibold text-teal">
+            <Link to="/p/medications" className="text-[14px] font-semibold text-teal">
               All
             </Link>
           }
         >
           {upcomingDoses.length === 0 ? (
-            <p className="text-[13px] text-ink-500">
+            <p className="text-[14px] text-ink-500">
               All doses logged for today. Next:{" "}
               {doses.find((d) => d.status === "pending")?.time || "tomorrow morning"}.
             </p>
@@ -166,10 +166,10 @@ function HomePage() {
                 <li key={dose.scheduledFor} className="rounded-xl border border-border p-3">
                   <div className="flex items-start justify-between gap-2">
                     <div>
-                      <p className="text-[13.5px] font-semibold text-ink">
+                      <p className="text-[14px] font-semibold text-ink">
                         {dose.medication.name} {dose.medication.dose}
                       </p>
-                      <p className="mt-0.5 flex items-center gap-1 text-[11.5px] text-ink-500">
+                      <p className="mt-0.5 flex items-center gap-1 text-[14px] text-ink-500">
                         <Clock className="h-3 w-3" /> {dose.time}
                         {dose.medication.instructions ? ` · ${dose.medication.instructions}` : ""}
                       </p>
@@ -181,19 +181,19 @@ function HomePage() {
                   <div className="mt-2.5 flex gap-2">
                     <button
                       onClick={() => act(dose, "taken")}
-                      className="flex flex-1 items-center justify-center gap-1 rounded-lg bg-teal px-3 py-1.5 text-[11.5px] font-semibold text-white"
+                      className="flex flex-1 items-center justify-center gap-1 rounded-lg bg-teal px-3 py-1.5 text-[14px] font-semibold text-white"
                     >
                       <Check className="h-3.5 w-3.5" /> Taken
                     </button>
                     <button
                       onClick={() => act(dose, "snoozed")}
-                      className="flex-1 rounded-lg border border-border px-3 py-1.5 text-[11.5px] font-semibold text-ink-700"
+                      className="flex-1 rounded-lg border border-border px-3 py-1.5 text-[14px] font-semibold text-ink-700"
                     >
                       Snooze 10 min
                     </button>
                     <button
                       onClick={() => act(dose, "missed")}
-                      className="rounded-lg border border-border px-3 py-1.5 text-[11.5px] font-semibold text-ink-500"
+                      className="rounded-lg border border-border px-3 py-1.5 text-[14px] font-semibold text-ink-500"
                     >
                       Skip
                     </button>
@@ -207,7 +207,7 @@ function HomePage() {
         <SectionCard
           title="Next appointment"
           action={
-            <Link to="/p/appointments" className="text-[12px] font-semibold text-teal">
+            <Link to="/p/appointments" className="text-[14px] font-semibold text-teal">
               All
             </Link>
           }
@@ -215,24 +215,24 @@ function HomePage() {
           {nextAppointment ? (
             <div>
               <p className="text-[15px] font-semibold text-ink">{doctorName(nextAppointment.doctorId)}</p>
-              <p className="mt-0.5 text-[12.5px] text-ink-500">
+              <p className="mt-0.5 text-[14px] text-ink-500">
                 {hospitalName(nextAppointment.hospitalId)}
               </p>
-              <p className="mt-2 flex items-center gap-1.5 text-[13px] font-medium text-teal">
+              <p className="mt-2 flex items-center gap-1.5 text-[14px] font-medium text-teal">
                 <CalendarDays className="h-4 w-4" /> {fmtDateTime(nextAppointment.start)}
               </p>
               {nextAppointment.reason && (
-                <p className="mt-2 rounded-lg bg-muted px-3 py-2 text-[12px] text-ink-700">
+                <p className="mt-2 rounded-lg bg-muted px-3 py-2 text-[14px] text-ink-700">
                   {nextAppointment.reason}
                 </p>
               )}
             </div>
           ) : (
             <div>
-              <p className="text-[13px] text-ink-500">No upcoming appointment.</p>
+              <p className="text-[14px] text-ink-500">No upcoming appointment.</p>
               <Link
                 to="/p/appointments"
-                className="mt-3 inline-flex items-center gap-1.5 rounded-lg bg-teal px-3 py-2 text-[12px] font-semibold text-white"
+                className="mt-3 inline-flex items-center gap-1.5 rounded-lg bg-teal px-3 py-2 text-[14px] font-semibold text-white"
               >
                 <Plus className="h-3.5 w-3.5" /> Book one
               </Link>
@@ -254,7 +254,7 @@ function HomePage() {
             className="surface flex flex-col items-start gap-2 p-4 transition hover:-translate-y-0.5 hover:border-teal/40"
           >
             <a.icon className="h-4 w-4 text-teal" />
-            <span className="text-[12.5px] font-semibold leading-snug text-ink">{a.label}</span>
+            <span className="text-[14px] font-semibold leading-snug text-ink">{a.label}</span>
           </Link>
         ))}
       </div>
@@ -264,7 +264,7 @@ function HomePage() {
         title="Recent history"
         subtitle="Across every hospital you have used"
         action={
-          <Link to="/p/timeline" className="text-[12px] font-semibold text-teal">
+          <Link to="/p/timeline" className="text-[14px] font-semibold text-teal">
             Full timeline
           </Link>
         }
@@ -276,8 +276,8 @@ function HomePage() {
                 <Stethoscope className="h-4 w-4" />
               </span>
               <div className="min-w-0 flex-1">
-                <p className="text-[13px] font-semibold text-ink">{e.chiefComplaint || "Consultation"}</p>
-                <p className="mt-0.5 text-[11.5px] text-ink-500">
+                <p className="text-[14px] font-semibold text-ink">{e.chiefComplaint || "Consultation"}</p>
+                <p className="mt-0.5 text-[14px] text-ink-500">
                   {fmtTime(e.date)} · {new Date(e.date).toLocaleDateString("en-IN")} · {doctorName(e.doctorId)}
                 </p>
                 <div className="mt-1.5">

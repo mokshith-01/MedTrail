@@ -29,7 +29,7 @@ export const Route = createFileRoute("/d/consult/$patientId")({
 
 const FREQUENCIES = ["OD", "BD", "TDS", "QID", "HS", "SOS"];
 
-const SAMPLE_DICTATION =
+const DICTATION_NOTE =
   "Chief complaint: tiredness and increased thirst for three weeks. Symptoms: waking twice at night to pass urine, mild blurring of vision while reading. Examination: BP 152 by 94, weight 84 kg, no pedal oedema, reduced sensation at both great toes. Diagnosis: type 2 diabetes mellitus uncontrolled, early peripheral neuropathy. Plan: continue metformin, add empagliflozin 10 mg once daily, dietitian review, foot care advice. Follow up in 2 weeks.";
 
 const MARKER_MAP = {
@@ -97,7 +97,7 @@ function ConsultPage() {
   const startVoice = () => {
     const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!SR) {
-      toast.error("This browser has no speech recognition. Use “Simulate dictation”.");
+      toast.error("Voice dictation is not supported in this browser. Please type your notes directly.");
       return;
     }
     const rec = new SR();
@@ -114,7 +114,7 @@ function ConsultPage() {
     };
     rec.onerror = () => {
       setListening(false);
-      toast.error("Microphone unavailable. Use “Simulate dictation”.");
+      toast.error("Microphone unavailable. Please type your notes directly.");
     };
     rec.onend = () => setListening(false);
     rec.start();
@@ -249,7 +249,7 @@ function ConsultPage() {
       <Link
         to="/d/patient/$id"
         params={{ id: patientId }}
-        className="mb-4 inline-flex items-center gap-1.5 text-[12px] font-medium text-ink-500"
+        className="mb-4 inline-flex items-center gap-1.5 text-[14px] font-medium text-ink-500"
       >
         <ArrowLeft className="h-3.5 w-3.5" /> Back to the record
       </Link>
@@ -269,7 +269,7 @@ function ConsultPage() {
               <button
                 onClick={listening ? stopVoice : startVoice}
                 className={cn(
-                  "inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-[11.5px] font-semibold",
+                  "inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-[14px] font-semibold",
                   listening ? "bg-critical text-white" : "border border-border text-ink-700",
                 )}
               >
@@ -283,19 +283,13 @@ function ConsultPage() {
               onChange={(e) => setTranscript(e.target.value)}
               rows={3}
               placeholder="Live transcript appears here. You can also type or paste a dictation."
-              className="w-full rounded-xl border border-border bg-background px-3 py-2.5 text-[12.5px] outline-none focus:border-teal"
+              className="w-full rounded-xl border border-border bg-background px-3 py-2.5 text-[14px] outline-none focus:border-teal"
             />
             <div className="mt-2 flex flex-wrap gap-2">
               <button
-                onClick={() => applyTranscript(SAMPLE_DICTATION)}
-                className="rounded-lg border border-border px-3 py-1.5 text-[11.5px] font-semibold text-ink-700"
-              >
-                Simulate dictation
-              </button>
-              <button
                 onClick={() => applyTranscript(transcript)}
                 disabled={!transcript.trim()}
-                className="rounded-lg bg-teal px-3 py-1.5 text-[11.5px] font-semibold text-white disabled:opacity-40"
+                className="rounded-lg bg-teal px-3 py-1.5 text-[14px] font-semibold text-white disabled:opacity-40"
               >
                 Organise into fields
               </button>
@@ -312,37 +306,37 @@ function ConsultPage() {
                 { key: "plan", label: "Plan / treatment" },
               ].map((field) => (
                 <label key={field.key} className="block">
-                  <span className="text-[11px] font-semibold uppercase tracking-wide text-ink-500">
+                  <span className="text-[14px] font-semibold uppercase tracking-wide text-ink-500">
                     {field.label}
                   </span>
                   <textarea
                     value={form[field.key]}
                     onChange={(e) => setForm({ ...form, [field.key]: e.target.value })}
                     rows={2}
-                    className="mt-1.5 w-full rounded-xl border border-border bg-background px-3 py-2.5 text-[12.5px] outline-none focus:border-teal"
+                    className="mt-1.5 w-full rounded-xl border border-border bg-background px-3 py-2.5 text-[14px] outline-none focus:border-teal"
                   />
                 </label>
               ))}
               <div className="grid gap-3 sm:grid-cols-2">
                 <label className="block">
-                  <span className="text-[11px] font-semibold uppercase tracking-wide text-ink-500">
+                  <span className="text-[14px] font-semibold uppercase tracking-wide text-ink-500">
                     Follow-up date
                   </span>
                   <input
                     type="date"
                     value={form.followUpDate}
                     onChange={(e) => setForm({ ...form, followUpDate: e.target.value })}
-                    className="mt-1.5 w-full rounded-xl border border-border bg-background px-3 py-2.5 text-[12.5px] outline-none focus:border-teal"
+                    className="mt-1.5 w-full rounded-xl border border-border bg-background px-3 py-2.5 text-[14px] outline-none focus:border-teal"
                   />
                 </label>
                 <label className="block">
-                  <span className="text-[11px] font-semibold uppercase tracking-wide text-ink-500">
+                  <span className="text-[14px] font-semibold uppercase tracking-wide text-ink-500">
                     Follow-up instructions
                   </span>
                   <input
                     value={form.followUpInstructions}
                     onChange={(e) => setForm({ ...form, followUpInstructions: e.target.value })}
-                    className="mt-1.5 w-full rounded-xl border border-border bg-background px-3 py-2.5 text-[12.5px] outline-none focus:border-teal"
+                    className="mt-1.5 w-full rounded-xl border border-border bg-background px-3 py-2.5 text-[14px] outline-none focus:border-teal"
                   />
                 </label>
               </div>
@@ -355,7 +349,7 @@ function ConsultPage() {
                 value={drugQuery}
                 onChange={(e) => setDrugQuery(e.target.value)}
                 placeholder="Search a medicine (e.g. amoxicillin)"
-                className="w-full rounded-xl border border-border bg-background px-3 py-2.5 text-[13px] outline-none focus:border-teal"
+                className="w-full rounded-xl border border-border bg-background px-3 py-2.5 text-[14px] outline-none focus:border-teal"
               />
               {matches.length > 0 && (
                 <ul className="absolute z-10 mt-1 w-full overflow-hidden rounded-xl border border-border bg-card shadow-lg">
@@ -363,7 +357,7 @@ function ConsultPage() {
                     <li key={`${d.name}-${d.strength}`}>
                       <button
                         onClick={() => addDrug(d)}
-                        className="flex w-full items-center justify-between px-3 py-2 text-left text-[12.5px] hover:bg-teal-50"
+                        className="flex w-full items-center justify-between px-3 py-2 text-left text-[14px] hover:bg-teal-50"
                       >
                         <span className="font-medium text-ink">{d.name}</span>
                         <span className="text-ink-500">
@@ -380,7 +374,7 @@ function ConsultPage() {
               {rx.map((item, i) => (
                 <div key={`${item.drug}-${i}`} className="rounded-xl border border-border p-2.5">
                   <div className="flex items-center justify-between gap-2">
-                    <p className="text-[12.5px] font-semibold text-ink">{item.drug}</p>
+                    <p className="text-[14px] font-semibold text-ink">{item.drug}</p>
                     <button
                       onClick={() => setRx((prev) => prev.filter((_, idx) => idx !== i))}
                       className="text-ink-500 hover:text-critical"
@@ -396,14 +390,14 @@ function ConsultPage() {
                         setRx((prev) => prev.map((r, idx) => (idx === i ? { ...r, dose: e.target.value } : r)))
                       }
                       placeholder="Dose"
-                      className="rounded-lg border border-border bg-background px-2 py-1.5 text-[11.5px] outline-none focus:border-teal"
+                      className="rounded-lg border border-border bg-background px-2 py-1.5 text-[14px] outline-none focus:border-teal"
                     />
                     <select
                       value={item.frequency}
                       onChange={(e) =>
                         setRx((prev) => prev.map((r, idx) => (idx === i ? { ...r, frequency: e.target.value } : r)))
                       }
-                      className="rounded-lg border border-border bg-background px-2 py-1.5 text-[11.5px] outline-none focus:border-teal"
+                      className="rounded-lg border border-border bg-background px-2 py-1.5 text-[14px] outline-none focus:border-teal"
                     >
                       {FREQUENCIES.map((f) => (
                         <option key={f} value={f}>
@@ -420,7 +414,7 @@ function ConsultPage() {
                       }
                       type="number"
                       min={1}
-                      className="rounded-lg border border-border bg-background px-2 py-1.5 text-[11.5px] num outline-none focus:border-teal"
+                      className="rounded-lg border border-border bg-background px-2 py-1.5 text-[14px] num outline-none focus:border-teal"
                     />
                     <input
                       value={item.instructions}
@@ -430,13 +424,13 @@ function ConsultPage() {
                         )
                       }
                       placeholder="Instructions"
-                      className="rounded-lg border border-border bg-background px-2 py-1.5 text-[11.5px] outline-none focus:border-teal"
+                      className="rounded-lg border border-border bg-background px-2 py-1.5 text-[14px] outline-none focus:border-teal"
                     />
                   </div>
                 </div>
               ))}
               {rx.length === 0 && (
-                <p className="flex items-center gap-1.5 text-[12px] text-ink-500">
+                <p className="flex items-center gap-1.5 text-[14px] text-ink-500">
                   <Plus className="h-3.5 w-3.5" /> No medicines added yet.
                 </p>
               )}
@@ -444,10 +438,10 @@ function ConsultPage() {
 
             {allergyHits.length > 0 && (
               <div className="mt-3 rounded-xl border border-critical bg-[#FBE7E5] p-3">
-                <p className="flex items-center gap-1.5 text-[12.5px] font-bold text-critical">
+                <p className="flex items-center gap-1.5 text-[14px] font-bold text-critical">
                   <AlertTriangle className="h-4 w-4" /> Allergy conflict: {allergyHits.join(", ")}
                 </p>
-                <p className="mt-1 text-[11.5px] leading-relaxed text-ink-700">
+                <p className="mt-1 text-[14px] leading-relaxed text-ink-700">
                   {data.patient.name} has a recorded allergy. Prescribing is blocked until you record
                   a clinical override reason.
                 </p>
@@ -455,17 +449,17 @@ function ConsultPage() {
                   value={override}
                   onChange={(e) => setOverride(e.target.value)}
                   placeholder="Override reason (required to proceed)"
-                  className="mt-2 w-full rounded-lg border border-critical/50 bg-card px-3 py-2 text-[12px] outline-none focus:border-critical"
+                  className="mt-2 w-full rounded-lg border border-critical/50 bg-card px-3 py-2 text-[14px] outline-none focus:border-critical"
                 />
               </div>
             )}
 
             {interactions.length > 0 && (
               <div className="mt-3 rounded-xl border border-orange/50 bg-orange-100 p-3">
-                <p className="text-[12px] font-bold text-ink">Interaction warnings</p>
+                <p className="text-[14px] font-bold text-ink">Interaction warnings</p>
                 <ul className="mt-1 space-y-1">
                   {interactions.map((w) => (
-                    <li key={w} className="text-[11.5px] text-ink-700">
+                    <li key={w} className="text-[14px] text-ink-700">
                       · {w}
                     </li>
                   ))}
@@ -475,10 +469,10 @@ function ConsultPage() {
 
             {duplicates.length > 0 && (
               <div className="mt-3 rounded-xl bg-muted p-3">
-                <p className="text-[12px] font-semibold text-ink">Duplicate therapy</p>
+                <p className="text-[14px] font-semibold text-ink">Duplicate therapy</p>
                 <ul className="mt-1 space-y-1">
                   {duplicates.map((d) => (
-                    <li key={d} className="text-[11.5px] text-ink-700">
+                    <li key={d} className="text-[14px] text-ink-700">
                       · {d}
                     </li>
                   ))}
@@ -491,19 +485,19 @@ function ConsultPage() {
             <button
               onClick={() => save("final")}
               disabled={saving || blocked}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-teal px-4 py-3 text-[13px] font-semibold text-white disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-teal px-4 py-3 text-[14px] font-semibold text-white disabled:opacity-50"
             >
               <Check className="h-4 w-4" /> {saving ? "Saving…" : "Finalise and issue"}
             </button>
             <button
               onClick={() => save("draft")}
               disabled={saving}
-              className="rounded-xl border border-border px-4 py-3 text-[13px] font-semibold text-ink-700"
+              className="rounded-xl border border-border px-4 py-3 text-[14px] font-semibold text-ink-700"
             >
               Save draft
             </button>
           </div>
-          <p className="text-[11px] text-ink-500">
+          <p className="text-[14px] text-ink-500">
             Finalised notes are locked. Amendments are added as addenda, and every action is audited.
           </p>
         </div>
@@ -513,13 +507,13 @@ function ConsultPage() {
             <ul className="space-y-2">
               {data.encounters.slice(0, 4).map((e) => (
                 <li key={e.id} className="rounded-xl bg-muted px-3 py-2">
-                  <p className="text-[11px] uppercase tracking-wide text-ink-500">{fmtDate(e.date)}</p>
-                  <p className="text-[12.5px] font-medium text-ink">{e.chiefComplaint}</p>
-                  <p className="text-[11px] text-ink-500">{(e.notes?.diagnosis || []).join(", ")}</p>
+                  <p className="text-[14px] uppercase tracking-wide text-ink-500">{fmtDate(e.date)}</p>
+                  <p className="text-[14px] font-medium text-ink">{e.chiefComplaint}</p>
+                  <p className="text-[14px] text-ink-500">{(e.notes?.diagnosis || []).join(", ")}</p>
                 </li>
               ))}
               {data.encounters.length === 0 && (
-                <li className="text-[12px] text-ink-500">No previous encounters shared.</li>
+                <li className="text-[14px] text-ink-500">No previous encounters shared.</li>
               )}
             </ul>
           </SectionCard>
@@ -529,24 +523,24 @@ function ConsultPage() {
               {data.medications
                 .filter((m) => m.status === "active")
                 .map((m) => (
-                  <li key={m.id} className="text-[12px] text-ink-700">
+                  <li key={m.id} className="text-[14px] text-ink-700">
                     {m.name} {m.dose}
                   </li>
                 ))}
-              {activeMeds.length === 0 && <li className="text-[12px] text-ink-500">None.</li>}
+              {activeMeds.length === 0 && <li className="text-[14px] text-ink-500">None.</li>}
             </ul>
           </SectionCard>
 
           <SectionCard title="Allergies">
             <ul className="space-y-1.5">
               {(data.patient.allergies || []).map((a) => (
-                <li key={a.substance} className="text-[12px] font-medium text-critical">
+                <li key={a.substance} className="text-[14px] font-medium text-critical">
                   {a.substance}
                   <span className="ml-1 font-normal text-ink-500">({a.reaction})</span>
                 </li>
               ))}
               {(data.patient.allergies || []).length === 0 && (
-                <li className="text-[12px] text-ink-500">None recorded.</li>
+                <li className="text-[14px] text-ink-500">None recorded.</li>
               )}
             </ul>
           </SectionCard>

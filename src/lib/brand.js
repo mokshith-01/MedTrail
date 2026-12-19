@@ -4,8 +4,8 @@ export const BRAND = {
   displayName: "Meditrail",
   tagline: "Your Health Journey, Connected.",
   description:
-    "Meditrail is a unified digital healthcare ecosystem that connects patients, doctors and hospitals through secure, accessible and organised medical records.",
-  disclaimer: "Prototype with fictional data. Not for clinical use.",
+    "Meditrail is a unified digital healthcare platform that connects patients, doctors and hospitals through secure, accessible and organised medical records.",
+  disclaimer: "",
   // Official Meditrail logo (uploaded artwork, used exactly as supplied).
   logoUrl:
     "https://media.base44.com/images/public/6b23f83711779faf822bdbe9/1468962f8f75d328ecd84a46cc1b7b82_Gemini_Generated_Image_7ede9a17cd65c8e0.png",

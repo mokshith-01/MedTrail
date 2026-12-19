@@ -1,27 +1,26 @@
 import { useEffect, useRef, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import {
-  AlarmClock,
   DatabaseBackup,
   Download,
   Languages,
   LifeBuoy,
-  RefreshCw,
-  ShieldAlert,
+  Trash2,
   Upload,
 } from "lucide-react";
 import { toast } from "sonner";
 import { base44 } from "@/api/base44Client";
 import { usePatient } from "@/lib/patientContext";
 import { useSession } from "@/lib/session";
-import { LANGUAGES } from "@/lib/i18n";
+import { LANGUAGES, useT } from "@/lib/i18n";
 import {
+  clearAllData,
   getClinicalData,
   resetDemoData,
 } from "@/lib/api";
+import { verifyOtpValue } from "@/lib/otp";
 import { buildFhirBundle } from "@/lib/fhir";
 import { sha256Hex } from "@/lib/audit";
-import { buildTodayDoses, nextDoses } from "@/lib/doses";
 import { downloadFile, fmtDateTime } from "@/lib/format";
 import { Loader, PageHeader, SectionCard } from "@/components/common/Primitives";
 import { cn } from "@/lib/utils";
@@ -33,18 +32,21 @@ export const Route = createFileRoute("/p/settings")({
 
 const TEXT_SIZES = [
   { label: "100%", value: 1 },
-  { label: "125%", value: 1.25 },
+  { label: "115%", value: 1.15 },
+  { label: "130%", value: 1.3 },
   { label: "150%", value: 1.5 },
-  { label: "175%", value: 1.75 },
 ];
 
 function SettingsPage() {
   const { patient, actor, refresh } = usePatient();
   const session = useSession();
+  const t = useT();
   const [data, setData] = useState(null);
   const [abha, setAbha] = useState({ value: "", otp: "", step: "idle" });
   const [restore, setRestore] = useState(null);
   const [busy, setBusy] = useState(false);
+  const [clearModal, setClearModal] = useState(false);
+  const [clearConfirmText, setClearConfirmText] = useState("");
   const fileInput = useRef(null);
 
   useEffect(() => {
@@ -52,13 +54,13 @@ function SettingsPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [patient?.id]);
 
-  if (!patient) return <Loader label="Loading settings…" />;
+  if (!patient) return <Loader label={t("settings_loading")} />;
 
   const exportFhir = () => {
     if (!data) return;
     const bundle = buildFhirBundle(data);
-    downloadFile(`tessera-${patient.tesseraId}.fhir.json`, JSON.stringify(bundle, null, 2));
-    toast.success("FHIR bundle downloaded");
+    downloadFile(`meditrail-${patient.tesseraId}.fhir.json`, JSON.stringify(bundle, null, 2));
+    toast.success(t("settings_export_fhir"));
   };
 
   const exportBackup = async () => {
@@ -85,10 +87,10 @@ function SettingsPage() {
     };
     const checksum = await sha256Hex(JSON.stringify(payload));
     downloadFile(
-      `tessera-backup-${patient.tesseraId}.json`,
+      `meditrail-backup-${patient.tesseraId}.json`,
       JSON.stringify({ ...payload, checksum }, null, 2),
     );
-    toast.success("Backup downloaded with a SHA-256 checksum");
+    toast.success(t("settings_export_backup"));
   };
 
   const readBackup = async (file) => {
@@ -100,7 +102,7 @@ function SettingsPage() {
       const expected = await sha256Hex(JSON.stringify(rest));
       setRestore({ ...parsed, valid: checksum === expected });
     } catch {
-      toast.error("That file is not a Meditrail backup");
+      toast.error(t("common_error_generic"));
     }
   };
 
@@ -117,9 +119,9 @@ function SettingsPage() {
       });
       refresh();
       setRestore(null);
-      toast.success("Profile restored from backup");
+      toast.success(t("common_saved"));
     } catch {
-      toast.error("Restore failed");
+      toast.error(t("common_error_generic"));
     } finally {
       setBusy(false);
     }
@@ -131,14 +133,15 @@ function SettingsPage() {
       const isNumber = /^\d{2}-\d{4}-\d{4}-\d{4}$/.test(value);
       const isAddress = /^[a-z0-9._-]+@abdm$/i.test(value);
       if (!isNumber && !isAddress) {
-        toast.error("Enter 12-34-5678-9012 or name@abdm");
+        toast.error("Enter 12-3456-7890-1234 or name@abdm");
         return;
       }
       setAbha({ ...abha, step: "otp" });
+      toast.success(t("auth_code_sent"));
       return;
     }
-    if (abha.otp !== "123456") {
-      toast.error("The demo OTP is 123456");
+    if (!verifyOtpValue(abha.otp)) {
+      toast.error(t("auth_otp_incorrect"));
       return;
     }
     await base44.entities.Patient.update(patient.id, {
@@ -148,7 +151,7 @@ function SettingsPage() {
     });
     refresh();
     setAbha({ value: "", otp: "", step: "idle" });
-    toast.success("ABHA linked");
+    toast.success(t("settings_abha_linked"));
   };
 
   const unlinkAbha = async () => {
@@ -158,44 +161,41 @@ function SettingsPage() {
       abhaAddress: "",
     });
     refresh();
-    toast.success("ABHA unlinked");
+    toast.success(t("common_saved"));
   };
-
-  const doses = data ? nextDoses(buildTodayDoses(data.medications, new Date(Date.now() + session.demoOffset)), 1) : [];
 
   return (
     <div>
-      <PageHeader title="Settings" subtitle="Display, language, your data, and the demo controls." />
+      <PageHeader title={t("settings_title")} subtitle={t("settings_subtitle")} />
 
-      <SectionCard className="mb-4" title="Language">
+      <SectionCard className="mb-4" title={t("common_language")}>
         <div className="flex flex-wrap gap-2">
           {LANGUAGES.map((l) => (
             <button
               key={l.code}
               onClick={() => session.set({ lang: l.code })}
               className={cn(
-                "inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-[12.5px] font-semibold",
+                "inline-flex min-h-[48px] items-center gap-2 rounded-xl border px-4 text-[15px] font-semibold",
                 session.lang === l.code ? "border-teal bg-teal text-white" : "border-border text-ink-700",
               )}
             >
-              <Languages className="h-3.5 w-3.5" /> {l.native}
+              <Languages className="h-4 w-4" /> {l.native}
             </button>
           ))}
         </div>
-        <p className="mt-2 text-[11px] text-ink-500">
-          Tamil, Kannada, Marathi and Bengali can be added by dropping in a translation file.
-        </p>
       </SectionCard>
 
-      <SectionCard className="mb-4" title="Accessibility">
-        <p className="text-[11px] font-semibold uppercase tracking-wide text-ink-500">Text size</p>
-        <div className="mt-2 flex gap-2">
+      <SectionCard className="mb-4" title={t("settings_accessibility")}>
+        <p className="text-[14px] font-semibold uppercase tracking-wide text-ink-500">
+          {t("common_text_size")}
+        </p>
+        <div className="mt-2 flex flex-wrap gap-2">
           {TEXT_SIZES.map((s) => (
             <button
               key={s.value}
               onClick={() => session.set({ textScale: s.value })}
               className={cn(
-                "rounded-xl border px-3 py-2 text-[12.5px] font-semibold",
+                "min-h-[48px] rounded-xl border px-4 text-[15px] font-semibold",
                 session.textScale === s.value ? "border-teal bg-teal text-white" : "border-border text-ink-700",
               )}
             >
@@ -204,19 +204,19 @@ function SettingsPage() {
           ))}
         </div>
 
-        <div className="mt-4 space-y-1">
+        <div className="mt-4 space-y-2">
           {[
-            { key: "highContrast", label: "High contrast theme", hint: "Dark background, brighter text" },
-            { key: "simpleMode", label: "Simple mode", hint: "Fewer items, larger targets, plain words" },
-            { key: "reduceMotion", label: "Reduce motion", hint: "No sliding or scaling animations" },
+            { key: "highContrast", label: t("common_high_contrast"), hint: t("settings_hc_hint") },
+            { key: "simpleMode", label: t("common_simple_mode"), hint: t("settings_simple_hint") },
+            { key: "reduceMotion", label: t("common_reduce_motion"), hint: t("settings_motion_hint") },
           ].map((item) => (
             <label
               key={item.key}
-              className="flex items-center justify-between gap-3 rounded-xl border border-border px-3 py-2.5"
+              className="flex min-h-[60px] items-center justify-between gap-3 rounded-xl border border-border px-4 py-3"
             >
               <span>
-                <span className="block text-[13px] font-medium text-ink">{item.label}</span>
-                <span className="block text-[11px] text-ink-500">{item.hint}</span>
+                <span className="block text-[15px] font-medium text-ink">{item.label}</span>
+                <span className="block text-[14px] text-ink-500">{item.hint}</span>
               </span>
               <input
                 type="checkbox"
@@ -229,20 +229,22 @@ function SettingsPage() {
         </div>
       </SectionCard>
 
-      <SectionCard className="mb-4" title="ABHA" subtitle="Link India's health account identifier">
+      <SectionCard className="mb-4" title={t("settings_abha_title")} subtitle={t("settings_abha_subtitle")}>
         {patient.abhaLinked ? (
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <p className="text-[13px] font-semibold text-ink">ABHA linked</p>
-              <p className="text-[12px] text-ink-500">
-                {patient.abhaNumber ? patient.abhaNumber.replace(/^(\d{2})-\d{4}-\d{4}-(\d{4})$/, "$1-****-****-$2") : patient.abhaAddress}
+              <p className="text-[15px] font-semibold text-ink">{t("settings_abha_linked")}</p>
+              <p className="text-[14px] text-ink-500">
+                {patient.abhaNumber
+                  ? patient.abhaNumber.replace(/^(\d{2})-\d{4}-\d{4}-(\d{4})$/, "$1-****-****-$2")
+                  : patient.abhaAddress}
               </p>
             </div>
             <button
               onClick={unlinkAbha}
-              className="rounded-xl border border-critical/40 px-3 py-2 text-[12px] font-semibold text-critical"
+              className="min-h-[48px] rounded-xl border border-critical/40 px-4 text-[14px] font-semibold text-critical"
             >
-              Unlink
+              {t("settings_abha_unlink")}
             </button>
           </div>
         ) : abha.step === "idle" ? (
@@ -250,11 +252,11 @@ function SettingsPage() {
             <input
               value={abha.value}
               onChange={(e) => setAbha({ ...abha, value: e.target.value })}
-              placeholder="12-3456-7890-1234 or name@abdm"
-              className="min-w-[220px] flex-1 rounded-xl border border-border bg-background px-3 py-2.5 text-[13px] outline-none focus:border-teal"
+              placeholder="12-3456-7890-1234 / name@abdm"
+              className="min-w-[240px] flex-1 rounded-xl border border-border bg-background px-3.5 text-[15px] outline-none focus:border-teal"
             />
-            <button onClick={linkAbha} className="rounded-xl bg-teal px-4 py-2.5 text-[13px] font-semibold text-white">
-              Send OTP
+            <button onClick={linkAbha} className="min-h-[48px] rounded-xl bg-teal px-5 text-[15px] font-semibold text-white">
+              {t("settings_abha_send")}
             </button>
           </div>
         ) : (
@@ -262,39 +264,37 @@ function SettingsPage() {
             <input
               value={abha.otp}
               onChange={(e) => setAbha({ ...abha, otp: e.target.value.replace(/\D/g, "").slice(0, 6) })}
-              placeholder="Demo OTP 123456"
-              className="w-[180px] rounded-xl border border-border bg-background px-3 py-2.5 text-[13px] num outline-none focus:border-teal"
+              placeholder="••••••"
+              inputMode="numeric"
+              className="w-[180px] rounded-xl border border-border bg-background px-3.5 text-center text-[18px] tracking-[0.25em] num outline-none focus:border-teal"
             />
-            <button onClick={linkAbha} className="rounded-xl bg-teal px-4 py-2.5 text-[13px] font-semibold text-white">
-              Verify and link
+            <button onClick={linkAbha} className="min-h-[48px] rounded-xl bg-teal px-5 text-[15px] font-semibold text-white">
+              {t("settings_abha_verify")}
             </button>
           </div>
         )}
-        <p className="mt-3 rounded-xl bg-orange-100 px-3 py-2 text-[11px] leading-relaxed text-ink">
-          Simulated sandbox flow. A real integration needs ABDM onboarding, a consent manager, and
-          HIP/HIU registration.
-        </p>
+        <p className="mt-3 text-[14px] text-ink-500">{t("settings_abha_note")}</p>
       </SectionCard>
 
-      <SectionCard className="mb-4" title="Your data">
+      <SectionCard className="mb-4" title={t("settings_data_title")}>
         <div className="flex flex-wrap gap-2">
           <button
             onClick={exportFhir}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-teal px-3.5 py-2.5 text-[12.5px] font-semibold text-white"
+            className="inline-flex min-h-[48px] items-center gap-2 rounded-xl bg-teal px-4 text-[14px] font-semibold text-white"
           >
-            <Download className="h-3.5 w-3.5" /> Download health data (FHIR)
+            <Download className="h-4 w-4" /> {t("settings_export_fhir")}
           </button>
           <button
             onClick={exportBackup}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-border px-3.5 py-2.5 text-[12.5px] font-semibold text-ink-700"
+            className="inline-flex min-h-[48px] items-center gap-2 rounded-xl border border-border px-4 text-[14px] font-semibold text-ink-700"
           >
-            <DatabaseBackup className="h-3.5 w-3.5" /> Export backup
+            <DatabaseBackup className="h-4 w-4" /> {t("settings_export_backup")}
           </button>
           <button
             onClick={() => fileInput.current?.click()}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-border px-3.5 py-2.5 text-[12.5px] font-semibold text-ink-700"
+            className="inline-flex min-h-[48px] items-center gap-2 rounded-xl border border-border px-4 text-[14px] font-semibold text-ink-700"
           >
-            <Upload className="h-3.5 w-3.5" /> Restore from backup
+            <Upload className="h-4 w-4" /> {t("settings_restore_backup")}
           </button>
           <input
             ref={fileInput}
@@ -306,116 +306,105 @@ function SettingsPage() {
         </div>
 
         {restore && (
-          <div className="mt-3 rounded-xl border border-border bg-muted p-3">
-            <p className="text-[12px] font-semibold text-ink">
-              {restore.valid ? "Checksum verified" : "Checksum does not match — do not restore"}
+          <div className="mt-3 rounded-xl border border-border bg-muted p-4">
+            <p className="text-[15px] font-semibold text-ink">
+              {restore.valid ? "Checksum verified" : "Checksum mismatch"}
             </p>
-            <p className="mt-1 text-[11.5px] text-ink-500">
-              {restore.patient?.name} · {fmtDateTime(restore.generatedAt)} ·{" "}
-              {restore.counts ? `${restore.counts.labs} reports, ${restore.counts.vitals} readings` : ""}
+            <p className="mt-1 text-[14px] text-ink-500">
+              {restore.patient?.name} · {fmtDateTime(restore.generatedAt)}
             </p>
-            <div className="mt-2 flex gap-2">
+            <div className="mt-3 flex gap-2">
               <button
                 onClick={applyRestore}
                 disabled={!restore.valid || busy}
-                className="rounded-lg bg-teal px-3 py-1.5 text-[11.5px] font-semibold text-white disabled:opacity-40"
+                className="min-h-[48px] rounded-xl bg-teal px-4 text-[14px] font-semibold text-white disabled:opacity-40"
               >
-                Restore profile
+                {t("common_restore")}
               </button>
               <button
                 onClick={() => setRestore(null)}
-                className="rounded-lg border border-border px-3 py-1.5 text-[11.5px] font-semibold text-ink-700"
+                className="min-h-[48px] rounded-xl border border-border px-4 text-[14px] font-semibold text-ink-700"
               >
-                Discard
+                {t("common_cancel")}
               </button>
             </div>
           </div>
         )}
-
-        <p className="mt-3 text-[11px] leading-relaxed text-ink-500">
-          The FHIR bundle is R4-structured for demonstration. It is not a certified implementation.
-        </p>
       </SectionCard>
 
-      <SectionCard className="mb-4" title="Demo controls" subtitle="For showing reminders and the audit chain live">
-        <div className="flex flex-wrap gap-2">
-          <button
-            onClick={() => session.set({ demoOffset: session.demoOffset + 3600000 })}
-            className="rounded-xl border border-border px-3 py-2 text-[12px] font-semibold text-ink-700"
-          >
-            +1 hour
-          </button>
-          <button
-            onClick={() => session.set({ demoOffset: session.demoOffset + 86400000 })}
-            className="rounded-xl border border-border px-3 py-2 text-[12px] font-semibold text-ink-700"
-          >
-            +1 day
-          </button>
-          <button
-            onClick={() => session.set({ demoOffset: 0 })}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-border px-3 py-2 text-[12px] font-semibold text-ink-700"
-          >
-            <RefreshCw className="h-3 w-3" /> Reset clock
-          </button>
-          <button
-            onClick={() =>
-              toast.message("Medication reminder", {
-                description: doses.length
-                  ? `${doses[0].medication.name} ${doses[0].medication.dose} is due at ${doses[0].time}.`
-                  : "No doses are due right now.",
-              })
-            }
-            className="inline-flex items-center gap-1.5 rounded-xl bg-orange px-3 py-2 text-[12px] font-semibold text-ink"
-          >
-            <AlarmClock className="h-3.5 w-3.5" /> Trigger medication reminder
-          </button>
-          <button
-            onClick={async () => {
-              const { getAuditEntries } = await import("@/lib/api");
-              const entries = await getAuditEntries(patient.id);
-              if (!entries.length) {
-                toast.error("No audit entries to tamper with");
-                return;
-              }
-              await base44.entities.AuditEntry.update(entries[0].id, {
-                details: `${entries[0].details || ""} (edited after the fact)`,
-              });
-              toast.success("One audit entry was altered. Open the access log to see it detected.");
-            }}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-critical/40 px-3 py-2 text-[12px] font-semibold text-critical"
-          >
-            <ShieldAlert className="h-3.5 w-3.5" /> Simulate tampering
-          </button>
-        </div>
-        <p className="mt-2 text-[11px] text-ink-500">
-          Demo clock offset: {Math.round(session.demoOffset / 3600000)} hours. Reminders use this
-          offset.
-        </p>
-      </SectionCard>
-
-      <SectionCard className="mb-4" title="Support">
-        <Link to="/p/help" className="inline-flex items-center gap-2 text-[13px] font-semibold text-teal">
-          <LifeBuoy className="h-4 w-4" /> Help centre and tickets
+      <SectionCard className="mb-4" title={t("settings_support")}>
+        <Link to="/p/help" className="inline-flex min-h-[48px] items-center gap-2 text-[15px] font-semibold text-teal">
+          <LifeBuoy className="h-5 w-5" /> {t("settings_help_link")}
         </Link>
       </SectionCard>
 
-      <SectionCard title="Danger zone">
-        <button
-          onClick={async () => {
-            if (!window.confirm("Reset all demo data back to the original sample family?")) return;
-            setBusy(true);
-            await resetDemoData();
-            window.location.reload();
-          }}
-          disabled={busy}
-          className="rounded-xl border border-critical/40 px-4 py-2.5 text-[12.5px] font-semibold text-critical disabled:opacity-50"
-        >
-          {busy ? "Resetting…" : "Reset demo data"}
-        </button>
-        <p className="mt-2 text-[11px] text-ink-500">
-          Restores the seed family, hospitals and audit trail.
-        </p>
+      <SectionCard title={t("settings_data_management")}>
+        <div className="flex flex-wrap gap-3">
+          <button
+            onClick={async () => {
+              if (!window.confirm(t("settings_restore_confirm"))) return;
+              setBusy(true);
+              await resetDemoData();
+              window.location.reload();
+            }}
+            disabled={busy}
+            className="min-h-[48px] rounded-xl border border-teal/40 px-4 text-[15px] font-semibold text-teal disabled:opacity-50"
+          >
+            {t("settings_restore_original")}
+          </button>
+          <button
+            onClick={() => {
+              setClearConfirmText("");
+              setClearModal(true);
+            }}
+            disabled={busy}
+            className="inline-flex min-h-[48px] items-center gap-2 rounded-xl border border-critical/40 px-4 text-[15px] font-semibold text-critical disabled:opacity-50"
+          >
+            <Trash2 className="h-4 w-4" /> {t("settings_clear_all")}
+          </button>
+        </div>
+        <p className="mt-2.5 text-[14px] text-ink-500">{t("settings_restore_original_hint")}</p>
       </SectionCard>
+
+      {clearModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/50 p-4" onClick={() => setClearModal(false)}>
+          <div className="w-full max-w-[440px] rounded-2xl border border-border bg-card p-6 shadow-2xl" onClick={(e) => e.stopPropagation()}>
+            <h3 className="text-[19px] font-semibold text-ink">{t("settings_clear_all")}</h3>
+            <p className="mt-2 text-[15px] text-ink-500">{t("settings_clear_all_hint")}</p>
+            <label className="mt-4 block">
+              <span className="text-[14px] font-semibold text-ink-700">{t("settings_clear_type_label")}</span>
+              <input
+                value={clearConfirmText}
+                onChange={(e) => setClearConfirmText(e.target.value)}
+                className="mt-1.5 w-full rounded-xl border border-border bg-background px-3.5 text-[15px] uppercase tracking-wider outline-none focus:border-critical"
+                autoFocus
+              />
+            </label>
+            <div className="mt-5 flex gap-2">
+              <button
+                type="button"
+                disabled={clearConfirmText.trim().toUpperCase() !== "CLEAR" || busy}
+                onClick={async () => {
+                  setBusy(true);
+                  await clearAllData();
+                  toast.success(t("settings_clear_done"));
+                  window.location.href = "/";
+                }}
+                className="flex-1 rounded-xl bg-critical px-4 py-3 text-[15px] font-semibold text-white disabled:opacity-40"
+              >
+                {t("settings_clear_confirm_btn")}
+              </button>
+              <button
+                type="button"
+                onClick={() => setClearModal(false)}
+                className="rounded-xl border border-border px-4 py-3 text-[15px] font-semibold text-ink-700"
+              >
+                {t("common_cancel")}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

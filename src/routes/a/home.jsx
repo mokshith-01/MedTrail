@@ -103,11 +103,11 @@ function AdminHome() {
       {pendingDoctors.length > 0 && (
         <div className="mb-5 flex flex-wrap items-center gap-3 rounded-2xl border border-orange/50 bg-orange-100 px-4 py-3">
           <AlertCircle className="h-4 w-4 text-ink" />
-          <p className="flex-1 text-[12.5px] font-medium text-ink">
+          <p className="flex-1 text-[14px] font-medium text-ink">
             {pendingDoctors.length} doctor verification{pendingDoctors.length > 1 ? "s" : ""} waiting
             for review.
           </p>
-          <Link to="/a/doctors" className="text-[12px] font-semibold text-ink underline">
+          <Link to="/a/doctors" className="text-[14px] font-semibold text-ink underline">
             Review
           </Link>
         </div>
@@ -119,9 +119,9 @@ function AdminHome() {
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={visitsByDay} margin={{ top: 8, right: 8, left: -22, bottom: 0 }}>
                 <CartesianGrid stroke="#D8E3E2" strokeDasharray="3 3" vertical={false} />
-                <XAxis dataKey="label" tick={{ fontSize: 9.5, fill: "#5B6464" }} tickLine={false} axisLine={false} />
-                <YAxis tick={{ fontSize: 10, fill: "#5B6464" }} tickLine={false} axisLine={false} allowDecimals={false} />
-                <Tooltip contentStyle={{ borderRadius: 12, border: "1px solid #D8E3E2", fontSize: 12 }} />
+                <XAxis dataKey="label" tick={{ fontSize: 14.5, fill: "#5B6464" }} tickLine={false} axisLine={false} />
+                <YAxis tick={{ fontSize: 14, fill: "#5B6464" }} tickLine={false} axisLine={false} allowDecimals={false} />
+                <Tooltip contentStyle={{ borderRadius: 12, border: "1px solid #D8E3E2", fontSize: 14 }} />
                 <Bar dataKey="visits" fill="#10534F" radius={[6, 6, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
@@ -132,16 +132,16 @@ function AdminHome() {
           <div className="h-[220px]">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={byDepartment} layout="vertical" margin={{ top: 4, right: 12, left: 40, bottom: 0 }}>
-                <XAxis type="number" tick={{ fontSize: 10, fill: "#5B6464" }} tickLine={false} axisLine={false} allowDecimals={false} />
+                <XAxis type="number" tick={{ fontSize: 14, fill: "#5B6464" }} tickLine={false} axisLine={false} allowDecimals={false} />
                 <YAxis
                   type="category"
                   dataKey="name"
-                  tick={{ fontSize: 9.5, fill: "#5B6464" }}
+                  tick={{ fontSize: 14.5, fill: "#5B6464" }}
                   tickLine={false}
                   axisLine={false}
                   width={80}
                 />
-                <Tooltip contentStyle={{ borderRadius: 12, border: "1px solid #D8E3E2", fontSize: 12 }} />
+                <Tooltip contentStyle={{ borderRadius: 12, border: "1px solid #D8E3E2", fontSize: 14 }} />
                 <Bar dataKey="value" fill="#43C5C2" radius={[0, 6, 6, 0]} />
               </BarChart>
             </ResponsiveContainer>
@@ -150,9 +150,9 @@ function AdminHome() {
       </div>
 
       <div className="mt-4 grid gap-4 lg:grid-cols-2">
-        <SectionCard title="Today's appointments" action={<Link to="/a/doctors" className="text-[12px] font-semibold text-teal">Doctors</Link>}>
+        <SectionCard title="Today's appointments" action={<Link to="/a/doctors" className="text-[14px] font-semibold text-teal">Doctors</Link>}>
           {todayAppointments.length === 0 ? (
-            <p className="flex items-center gap-2 py-4 text-[12.5px] text-ink-500">
+            <p className="flex items-center gap-2 py-4 text-[14px] text-ink-500">
               <CalendarDays className="h-4 w-4" /> Nothing booked today.
             </p>
           ) : (
@@ -160,10 +160,10 @@ function AdminHome() {
               {todayAppointments.slice(0, 6).map((a) => (
                 <li key={a.id} className="flex items-center justify-between gap-2 py-2.5">
                   <div>
-                    <p className="text-[12.5px] font-medium text-ink">
+                    <p className="text-[14px] font-medium text-ink">
                       {doctors.find((d) => d.id === a.doctorId)?.name || "Doctor"}
                     </p>
-                    <p className="text-[11px] text-ink-500">{fmtTime(a.start)} · {a.reason}</p>
+                    <p className="text-[14px] text-ink-500">{fmtTime(a.start)} · {a.reason}</p>
                   </div>
                   <StatusPill status={a.status} />
                 </li>
@@ -172,9 +172,9 @@ function AdminHome() {
           )}
         </SectionCard>
 
-        <SectionCard title="Open tickets" action={<Link to="/a/tickets" className="text-[12px] font-semibold text-teal">All</Link>}>
+        <SectionCard title="Open tickets" action={<Link to="/a/tickets" className="text-[14px] font-semibold text-teal">All</Link>}>
           {openTickets.length === 0 ? (
-            <p className="flex items-center gap-2 py-4 text-[12.5px] text-ink-500">
+            <p className="flex items-center gap-2 py-4 text-[14px] text-ink-500">
               <TicketIcon className="h-4 w-4" /> No open tickets.
             </p>
           ) : (
@@ -182,10 +182,10 @@ function AdminHome() {
               {openTickets.slice(0, 5).map((t) => (
                 <li key={t.id} className="flex items-center justify-between gap-2 py-2.5">
                   <div className="min-w-0">
-                    <p className="truncate text-[12.5px] font-medium text-ink">{t.subject}</p>
-                    <p className="text-[11px] text-ink-500">{t.userName} · {t.kind.replace("-", " ")}</p>
+                    <p className="truncate text-[14px] font-medium text-ink">{t.subject}</p>
+                    <p className="text-[14px] text-ink-500">{t.userName} · {t.kind.replace("-", " ")}</p>
                   </div>
-                  <Link to="/a/tickets" className="text-[11px] font-semibold text-teal">
+                  <Link to="/a/tickets" className="text-[14px] font-semibold text-teal">
                     <ArrowRight className="h-3.5 w-3.5" />
                   </Link>
                 </li>
@@ -202,15 +202,15 @@ function AdminHome() {
               <div className="flex items-center gap-2">
                 <Stethoscope className="h-4 w-4 text-ink-500" />
                 <div>
-                  <p className="text-[12.5px] font-medium text-ink">{d.name}</p>
-                  <p className="text-[11px] text-ink-500">{d.department} · {d.medicalRegNo}</p>
+                  <p className="text-[14px] font-medium text-ink">{d.name}</p>
+                  <p className="text-[14px] text-ink-500">{d.department} · {d.medicalRegNo}</p>
                 </div>
               </div>
               <div className="flex items-center gap-2">
                 <Pill tone={d.status === "verified" ? "success" : d.status === "pending" ? "orange" : "critical"}>
                   {d.status}
                 </Pill>
-                <Link to="/a/doctors" className="text-[11px] font-semibold text-teal">
+                <Link to="/a/doctors" className="text-[14px] font-semibold text-teal">
                   Manage
                 </Link>
               </div>
